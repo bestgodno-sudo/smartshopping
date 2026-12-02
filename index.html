@@ -1,0 +1,4714 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Shopping – ระบบแนะนำสินค้าอัจฉริยะ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --bg: #f6f8fc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent: #0ea5e9;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Noto Sans Thai", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    /* Header / Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand span small {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-light);
+      line-height: 1.1;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    .nav-link.active-admin {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .nav-link.active-admin:hover {
+      background: #e0e7ff;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border-radius: var(--radius-sm);
+      padding: 10px 16px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .btn-soft:hover {
+      background: #e0e7ff;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: #cbd5e1;
+      background: var(--surface-soft);
+    }
+
+    .cart-btn {
+      position: relative;
+      padding: 10px 14px;
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      border: 2px solid #fff;
+    }
+
+    /* Hero Section */
+    .hero {
+      max-width: 1240px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+
+    .hero-card {
+      background: linear-gradient(125deg, #1e1b4b 0%, #312e81 48%, #0284c7 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 36px 36px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25), transparent 70%);
+      top: -120px;
+      right: -80px;
+      pointer-events: none;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.65rem, 3vw, 2.35rem);
+      line-height: 1.25;
+      margin-bottom: 12px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 0.98rem;
+      max-width: 560px;
+      margin-bottom: 22px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-white {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.16);
+    }
+
+    .btn-white:hover {
+      background: #f8fafc;
+      transform: translateY(-1px);
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .hero-prompt-box {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-prompt-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e0f2fe;
+    }
+
+    .hero-quick-prompts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hero-prompt-chip {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      border: none;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .hero-prompt-chip:hover {
+      background: #fff;
+      transform: translateX(3px);
+      color: var(--primary);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 26px auto 80px;
+      padding: 0 20px;
+    }
+
+    /* Search & Filter Panel */
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap svg {
+      position: absolute;
+      left: 14px;
+      color: var(--text-light);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 40px 12px 44px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fbfdff;
+      transition: all 0.2s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      display: none;
+    }
+
+    .clear-search.visible {
+      display: inline-flex;
+    }
+
+    .clear-search:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .filter-select {
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+      min-width: 170px;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .categories-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--surface-soft);
+    }
+
+    .cat-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .results-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .results-count {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .results-count strong {
+      color: var(--text);
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .reset-link.visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      position: relative;
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+    }
+
+    .product-card.highlight-pulse {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.2), var(--shadow-md);
+    }
+
+    .product-thumb {
+      height: 220px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--surface-soft);
+    }
+
+    .product-thumb-stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .product-card:hover .product-thumb-stage {
+      transform: scale(1.03);
+      transition: transform 0.25s ease;
+    }
+
+    .product-photo {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+      transition: transform 0.3s ease, filter 0.25s ease;
+    }
+
+    .img-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+    }
+
+    /* Card Multi-Image Carousel & Color Swatches */
+    .thumb-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      opacity: 0.85;
+      transition: all 0.15s ease;
+    }
+
+    .thumb-nav-btn:hover {
+      background: #fff;
+      color: var(--primary);
+      opacity: 1;
+      transform: translateY(-50%) scale(1.06);
+    }
+
+    .thumb-nav-btn.prev { left: 8px; }
+    .thumb-nav-btn.next { right: 8px; }
+
+    .thumb-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(4px);
+    }
+
+    .thumb-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .thumb-dot.active {
+      width: 16px;
+      border-radius: 999px;
+      background: #fff;
+    }
+
+    .thumb-photo-count {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      z-index: 3;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.62);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .card-colors {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-dot:hover {
+      transform: scale(1.12);
+    }
+
+    .color-dot.active {
+      box-shadow: 0 0 0 2px var(--primary);
+      transform: scale(1.12);
+    }
+
+    .card-color-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .product-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 2;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .product-badge.sale {
+      background: var(--danger);
+    }
+
+    .product-badge.hot {
+      background: var(--primary);
+    }
+
+    .product-rating-pill {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 2;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+
+    .product-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-cat {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .product-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .product-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .product-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tag-chip {
+      font-size: 0.73rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .product-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--surface-soft);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .price-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .price-old {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      text-decoration: line-through;
+      line-height: 1.1;
+    }
+
+    .price-current {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      border-radius: 9px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 24px;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius-md);
+    }
+
+    .empty-state h3 {
+      margin: 12px 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .empty-state p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+
+    /* Floating Chatbot Button */
+    .chat-fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 20px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(79, 70, 229, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .chat-fab:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 16px 36px rgba(79, 70, 229, 0.45);
+    }
+
+    .chat-fab .online-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.3);
+    }
+
+    /* Chatbot Panel */
+    .chatbot-panel {
+      position: fixed;
+      right: 24px;
+      bottom: 88px;
+      width: min(410px, calc(100vw - 24px));
+      height: min(620px, calc(100vh - 115px));
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      z-index: 65;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(18px) scale(0.97);
+      transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .chatbot-panel.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #1e1b4b, var(--primary));
+      color: #fff;
+      padding: 15px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-header-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+    }
+
+    .chat-header h3 {
+      font-size: 0.96rem;
+      line-height: 1.2;
+    }
+
+    .chat-header span {
+      font-size: 0.74rem;
+      color: #c7d2fe;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .chat-header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      display: flex;
+      flex-direction: column;
+      max-width: 90%;
+      animation: fadeUp 0.22s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .msg-bubble {
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .msg.user .msg-bubble {
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.bot .msg-bubble {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    .chat-rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .chat-rec-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .chat-rec-thumb {
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .chat-rec-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .chat-rec-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-rec-name {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-rec-reason {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin: 2px 0 4px;
+    }
+
+    .chat-rec-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .chat-rec-price {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .chat-rec-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .mini-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .mini-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .chat-quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 14px 6px;
+      background: #fff;
+      border-top: 1px solid var(--surface-soft);
+    }
+
+    .quick-chip {
+      border: 1px solid #c7d2fe;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quick-chip:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px 12px;
+      background: #fff;
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+    }
+
+    .chat-send-btn {
+      padding: 0 14px;
+      border-radius: 11px;
+    }
+
+    .typing-dots {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px 2px;
+    }
+
+    .typing-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-light);
+      animation: bounce 1.1s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.32s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.7); opacity: 0.45; }
+      40% { transform: scale(1.05); opacity: 1; }
+    }
+
+    /* Modals & Cart Drawer */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(3px);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -48%) scale(0.96);
+      width: min(560px, calc(100vw - 28px));
+      max-height: calc(100vh - 40px);
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px;
+      box-shadow: var(--shadow-lg);
+      z-index: 75;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .modal-hero {
+      height: 340px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      background: #f8fafc !important;
+      border-bottom: 1px solid var(--border);
+      cursor: zoom-in;
+    }
+
+    .modal-hero #modalSvg {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .modal-hero img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .modal-zoom-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-zoom-hint:hover {
+      background: rgba(15, 23, 42, 0.94);
+    }
+
+    .modal-img-caption {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 3;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-thumbs {
+      display: flex;
+      gap: 10px;
+      padding: 12px 24px 0;
+      overflow-x: auto;
+      background: var(--surface);
+    }
+
+    .modal-thumb-item {
+      width: 96px;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      padding: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      transition: all 0.16s ease;
+    }
+
+    .modal-thumb-item:hover {
+      border-color: #94a3b8;
+    }
+
+    .modal-thumb-item.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+      background: var(--primary-soft);
+    }
+
+    .modal-thumb-item img {
+      width: 100%;
+      height: 54px;
+      object-fit: contain;
+      border-radius: 6px;
+      display: block;
+    }
+
+    .modal-thumb-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-thumb-item.active .modal-thumb-label {
+      color: var(--primary);
+    }
+
+    .modal-color-section {
+      margin: 14px 0 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .modal-color-title {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .modal-color-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .color-pill-btn:hover {
+      border-color: #94a3b8;
+    }
+
+    .color-pill-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .color-pill-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+      flex-shrink: 0;
+    }
+
+    .lightbox-nav-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 1.4rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease;
+    }
+
+    .lightbox-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .lightbox-nav-btn.prev { left: 20px; }
+    .lightbox-nav-btn.next { right: 20px; }
+
+    /* Fullscreen Image Lightbox */
+    .image-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .image-lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox-stage {
+      max-width: 92vw;
+      max-height: 80vh;
+      overflow: hidden;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-lightbox img {
+      max-width: 92vw;
+      max-height: 80vh;
+      object-fit: contain;
+      display: block;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .lightbox-caption {
+      color: #f8fafc;
+      margin-top: 14px;
+      font-size: 0.96rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .lightbox-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .lightbox-close:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 3;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .modal-content {
+      padding: 22px 24px 24px;
+    }
+
+    .spec-list {
+      list-style: none;
+      margin: 14px 0 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .spec-list li {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .best-for-box {
+      background: var(--primary-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.86rem;
+      color: #312e81;
+      margin-bottom: 18px;
+    }
+
+    /* Cart Drawer */
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(390px, 100vw);
+      background: var(--surface);
+      z-index: 80;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .cart-drawer.open {
+      transform: translateX(0);
+    }
+
+    .cart-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    .qty-control button {
+      border: none;
+      background: transparent;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cart-footer {
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+      background: #fbfdff;
+    }
+
+    .cart-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .cart-total-row strong {
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Admin Modal & Footer */
+    .admin-modal-header {
+      background: linear-gradient(135deg, #1e1b4b, var(--primary), #0284c7);
+      color: #fff;
+      padding: 28px 24px 24px;
+      text-align: center;
+      position: relative;
+    }
+
+    .admin-avatar {
+      width: 118px;
+      height: 118px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.28);
+      overflow: hidden;
+      cursor: zoom-in;
+      display: grid;
+      place-items: center;
+      font-size: 1.7rem;
+      font-weight: 700;
+      transition: transform 0.2s ease;
+    }
+
+    .admin-avatar:hover {
+      transform: scale(1.04);
+    }
+
+    .admin-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 38% 48%;
+      display: block;
+    }
+
+    .footer-admin-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: 38% 48%;
+      vertical-align: middle;
+      margin-right: 6px;
+      border: 1.5px solid var(--primary);
+    }
+
+    .admin-info-list {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .admin-info-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .admin-info-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .admin-info-label {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .admin-info-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 24px 20px;
+      margin-top: 32px;
+    }
+
+    .footer-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .footer-inner a {
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .footer-inner a:hover {
+      text-decoration: underline;
+    }
+
+    /* ==========================================
+       GOOGLE LOGIN PAGE & ACCOUNT UI
+       ========================================== */
+    .login-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 48%, #0369a1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .login-screen.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .login-shell {
+      width: min(880px, 100%);
+      background: var(--surface);
+      border-radius: 24px;
+      box-shadow: 0 28px 80px rgba(15, 23, 42, 0.45);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      position: relative;
+    }
+
+    .login-brand-side {
+      background: linear-gradient(155deg, #1e1b4b 0%, #4f46e5 60%, #0ea5e9 100%);
+      color: #fff;
+      padding: 40px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .login-feature-list {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .login-feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .login-feature-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+    }
+
+    .login-form-side {
+      padding: 36px 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .google-signin-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1.5px solid #dadce0;
+      background: #fff;
+      color: #1f2937;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      transition: all 0.18s ease;
+    }
+
+    .google-signin-btn:hover {
+      background: #f8fafc;
+      border-color: #94a3b8;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .login-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+      color: var(--text-light);
+      font-size: 0.8rem;
+    }
+
+    .login-divider::before,
+    .login-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .login-field {
+      margin-bottom: 12px;
+    }
+
+    .login-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .login-field input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.18s ease;
+    }
+
+    .login-field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .google-chooser-panel {
+      display: none;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .google-chooser-panel.active {
+      display: block;
+    }
+
+    .google-account-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      margin-bottom: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .google-account-row:hover {
+      background: var(--primary-soft);
+      border-color: #a5b4fc;
+    }
+
+    .google-acc-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .google-acc-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 38% 48%;
+    }
+
+    .user-nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px 6px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .user-nav-pill:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .user-nav-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .user-nav-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 38% 48%;
+    }
+
+    .google-verified-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+
+    .auth-tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .auth-tab-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .auth-alert {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .auth-alert.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .auth-alert.success {
+      display: block;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .login-field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .login-field-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .login-shell {
+        grid-template-columns: 1fr;
+      }
+      .login-brand-side {
+        padding: 24px 22px;
+      }
+      .login-form-side {
+        padding: 24px 22px;
+      }
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .nav-inner {
+        flex-wrap: wrap;
+      }
+      .nav-menu {
+        order: 3;
+        width: 100%;
+        padding-top: 8px;
+        border-top: 1px solid var(--surface-soft);
+        justify-content: flex-start;
+        overflow-x: auto;
+      }
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 26px 22px;
+      }
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+      .filter-select {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .nav-actions .btn-text-hide {
+        display: none;
+      }
+      .chat-fab {
+        right: 16px;
+        bottom: 16px;
+        padding: 12px 16px;
+      }
+      .chatbot-panel {
+        right: 12px;
+        bottom: 74px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </div>
+        <span>Smart Shopping <small>ผู้ช่วยช้อปปิ้งและแนะนำสินค้าอัจฉริยะ</small></span>
+      </a>
+
+      <nav class="nav-menu" aria-label="เมนูหลัก">
+        <a href="#" class="nav-link">หน้าแรก</a>
+        <a href="#catalog" class="nav-link">สินค้าแนะนำ</a>
+        <button type="button" class="nav-link active-admin" onclick="openAdminModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          ติดต่อAdmin
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="btn btn-soft" onclick="toggleChat(true)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect>
+            <path d="M2 14h2"></path><path d="M20 14h2"></path>
+            <path d="M15 13v2"></path><path d="M9 13v2"></path>
+          </svg>
+          <span class="btn-text-hide">คุยกับ AI แนะนำสินค้า</span>
+        </button>
+
+        <button class="btn btn-outline cart-btn" onclick="toggleCart(true)" aria-label="เปิดตะกร้าสินค้า">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle>
+            <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+          </svg>
+          <span class="btn-text-hide">ตะกร้า</span>
+          <span id="cartCount" class="badge-count" style="display:none;">0</span>
+        </button>
+
+        <div id="navAuthSlot"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-card">
+      <div>
+        <div class="hero-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/>
+          </svg>
+          Smart Recommendation Engine
+        </div>
+        <h1>เลือกซื้อสินค้าที่ใช่<br />ตรงงบ ตรงไลฟ์สไตล์คุณ</h1>
+        <p>
+          ค้นหาสินค้าพร้อมเปรียบเทียบราคาได้ทันที หรือให้ <strong>SmartBot</strong> ช่วยวิเคราะห์งบประมาณและความต้องการ เพื่อแนะนำสินค้าที่คุ้มค่าที่สุดสำหรับคุณ
+        </p>
+        <div class="hero-cta-group">
+          <button class="btn btn-white" onclick="toggleChat(true)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            ให้ Chatbot แนะนำสินค้า
+          </button>
+          <a href="#catalog" class="btn btn-glass" style="text-decoration:none;">
+            ดูสินค้าทั้งหมด
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-prompt-box">
+        <div class="hero-prompt-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path>
+          </svg>
+          ลองถามผู้ช่วยอัจฉริยะได้เลย:
+        </div>
+        <div class="hero-quick-prompts">
+          <button class="hero-prompt-chip" onclick="askBotFromHero('ช่วยแนะนำอุปกรณ์ทำงาน Work from Home งบไม่เกิน 3,000 บาท')">
+            <span>💻 อุปกรณ์ทำงาน WFH งบไม่เกิน 3,000 บาท</span>
+            <span>→</span>
+          </button>
+          <button class="hero-prompt-chip" onclick="askBotFromHero('หาของขวัญให้คนรักสุขภาพหรือสายออกกำลังกาย')">
+            <span>🏃 หาของขวัญให้สายออกกำลังกาย / สุขภาพ</span>
+            <span>→</span>
+          </button>
+          <button class="hero-prompt-chip" onclick="askBotFromHero('แนะนำสินค้าคุ้มค่า งบไม่เกิน 1,500 บาท')">
+            <span>✨ สินค้าสุดคุ้ม งบไม่เกิน 1,500 บาท</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Catalog -->
+  <main id="catalog" class="container">
+    <!-- Search & Filter Panel -->
+    <section class="search-panel" aria-label="ค้นหาและกรองสินค้า">
+      <div class="search-row">
+        <div class="search-input-wrap">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            class="search-input"
+            placeholder="ค้นหาสินค้า เช่น หูฟัง, นาฬิกา, กาแฟ, ทำงาน, เก้าอี้, บ้านอัจฉริยะ..."
+            autocomplete="off"
+          />
+          <button id="clearSearchBtn" class="clear-search" title="ล้างคำค้นหา" onclick="clearSearch()">✕</button>
+        </div>
+
+        <select id="priceFilter" class="filter-select" aria-label="กรองตามช่วงราคา">
+          <option value="all">ทุกช่วงราคา</option>
+          <option value="under1000">ต่ำกว่า ฿1,000</option>
+          <option value="1000to3500">฿1,000 – ฿3,500</option>
+          <option value="over3500">มากกว่า ฿3,500</option>
+        </select>
+
+        <select id="sortSelect" class="filter-select" aria-label="เรียงลำดับสินค้า">
+          <option value="recommended">เรียงตาม: แนะนำ</option>
+          <option value="price-asc">ราคา: ต่ำ → สูง</option>
+          <option value="price-desc">ราคา: สูง → ต่ำ</option>
+          <option value="rating-desc">คะแนนรีวิวสูงสุด</option>
+        </select>
+      </div>
+
+      <div id="categoryBar" class="categories-bar" role="tablist" aria-label="หมวดหมู่สินค้า"></div>
+    </section>
+
+    <div class="results-meta">
+      <div id="resultsCount" class="results-count">กำลังโหลดสินค้า...</div>
+      <button id="resetFiltersBtn" class="reset-link" onclick="resetAllFilters()">↺ ล้างตัวกรองทั้งหมด</button>
+    </div>
+
+    <section id="productGrid" class="product-grid" aria-live="polite"></section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>Smart Shopping</strong> – ระบบแนะนำสินค้าอัจฉริยะ
+      </div>
+      <div>
+        <img
+          src="../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg"
+          alt="กฤษณะ จันทร์ทอง"
+          class="footer-admin-avatar"
+          onclick="openAdminModal()"
+          style="cursor:pointer;"
+        />ผู้ดูแลระบบ (Admin): <strong>กฤษณะ จันทร์ทอง</strong> •
+        <a href="mailto:684234015@parichat.skru.ac.th">684234015@parichat.skru.ac.th</a> •
+        <a href="javascript:void(0)" onclick="openAdminModal()">ติดต่อAdmin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Chatbot Trigger -->
+  <button class="chat-fab" onclick="toggleChat()" aria-label="เปิด Chatbot แนะนำสินค้า">
+    <span class="online-dot"></span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span>SmartBot แนะนำสินค้า</span>
+  </button>
+
+  <!-- Chatbot Panel -->
+  <aside id="chatbotPanel" class="chatbot-panel" aria-label="ผู้ช่วยแชทบอทแนะนำสินค้า">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <div class="bot-avatar" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 8V4H8"></path><rect width="16" height="12" x="4" y="8" rx="2"></rect>
+            <path d="M2 14h2"></path><path d="M20 14h2"></path>
+            <path d="M15 13v2"></path><path d="M9 13v2"></path>
+          </svg>
+        </div>
+        <div>
+          <h3>SmartBot ผู้ช่วยเลือกสินค้า</h3>
+          <span>● ออนไลน์ พร้อมช่วยวิเคราะห์ความต้องการ</span>
+        </div>
+      </div>
+      <div class="chat-header-actions">
+        <button class="icon-btn" title="เริ่มบทสนทนาใหม่" onclick="resetChat()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" title="ปิดแชท" onclick="toggleChat(false)">✕</button>
+      </div>
+    </div>
+
+    <div id="chatMessages" class="chat-messages"></div>
+
+    <div id="chatQuickReplies" class="chat-quick-replies"></div>
+
+    <form class="chat-input-bar" onsubmit="handleChatSubmit(event)">
+      <input
+        id="chatInput"
+        type="text"
+        class="chat-input"
+        placeholder="พิมพ์ความต้องการหรือตั้งงบ เช่น 'งบ 3000 ฟังเพลง'"
+        autocomplete="off"
+      />
+      <button type="submit" class="btn btn-primary chat-send-btn" aria-label="ส่งข้อความ">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="m22 2-7 20-4-9-9-4Z"></path><path d="M22 2 11 13"></path>
+        </svg>
+      </button>
+    </form>
+  </aside>
+
+  <!-- Shared Overlay -->
+  <div id="overlay" class="overlay" onclick="closeModalsAndCart()"></div>
+
+  <!-- Product Detail Modal -->
+  <div id="productModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div id="modalHero" class="modal-hero" title="คลิกเพื่อดูรูปขนาดเต็ม">
+      <button class="modal-close" onclick="event.stopPropagation(); closeProductModal()" aria-label="ปิดหน้าต่าง">✕</button>
+      <button type="button" class="thumb-nav-btn prev" onclick="event.stopPropagation(); stepModalImage(-1)" aria-label="รูปก่อนหน้า">‹</button>
+      <div id="modalSvg"></div>
+      <button type="button" class="thumb-nav-btn next" onclick="event.stopPropagation(); stepModalImage(1)" aria-label="รูปถัดไป">›</button>
+      <span id="modalImgCaption" class="modal-img-caption"></span>
+      <button type="button" id="modalZoomBtn" class="modal-zoom-hint">🔍 ดูรูปเต็มจอ</button>
+    </div>
+    <div id="modalThumbs" class="modal-thumbs"></div>
+    <div class="modal-content">
+      <div id="modalCategory" class="product-cat"></div>
+      <h2 id="modalTitle" style="font-size:1.3rem; margin-bottom:6px;"></h2>
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+        <span id="modalPrice" style="font-size:1.4rem; font-weight:700; color:var(--primary);"></span>
+        <span id="modalOldPrice" class="price-old" style="font-size:0.95rem;"></span>
+        <span id="modalRating" style="font-size:0.86rem; color:var(--text-muted); font-weight:600;"></span>
+      </div>
+      <div class="modal-color-section">
+        <div class="modal-color-title">เลือกสีสินค้า: <span id="modalSelectedColorName" style="color:var(--primary);"></span></div>
+        <div id="modalColorOptions" class="modal-color-options"></div>
+      </div>
+      <p id="modalDesc" style="font-size:0.92rem; color:var(--text-muted);"></p>
+      <ul id="modalSpecs" class="spec-list"></ul>
+      <div id="modalBestFor" class="best-for-box"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button id="modalAddCartBtn" class="btn btn-primary" style="flex:1;">เพิ่มลงตะกร้า</button>
+        <button id="modalAskBotBtn" class="btn btn-soft">ถาม SmartBot เกี่ยวกับสินค้านี้</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Contact Modal -->
+  <div id="adminModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle" style="max-width:460px;">
+    <div class="admin-modal-header">
+      <button class="modal-close" onclick="closeAdminModal()" aria-label="ปิดหน้าต่าง">✕</button>
+      <div class="admin-avatar" title="คลิกเพื่อดูรูปขนาดเต็ม" onclick="openAdminPhotoLightbox()">
+        <img
+          src="../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg"
+          alt="กฤษณะ จันทร์ทอง (Admin)"
+          onerror="this.style.display='none'; this.parentElement.textContent='ก';"
+        />
+      </div>
+      <h2 id="adminModalTitle" style="font-size:1.25rem; margin-bottom:4px;">ติดต่อAdmin</h2>
+      <p style="font-size:0.86rem; color:rgba(255,255,255,0.85);">ข้อมูลผู้ดูแลระบบ Smart Shopping</p>
+    </div>
+    <div class="modal-content">
+      <div class="admin-info-list">
+        <div class="admin-info-item">
+          <div class="admin-info-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="admin-info-label">ชื่อ Admin</div>
+            <div class="admin-info-value">กฤษณะ จันทร์ทอง</div>
+          </div>
+        </div>
+
+        <div class="admin-info-item">
+          <div class="admin-info-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+          </div>
+          <div style="flex:1; min-width:0;">
+            <div class="admin-info-label">อีเมล (Email)</div>
+            <div class="admin-info-value">684234015@parichat.skru.ac.th</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="mailto:684234015@parichat.skru.ac.th?subject=ติดต่อAdmin%20Smart%20Shopping" class="btn btn-primary" style="flex:1; text-decoration:none;">
+          ส่งอีเมลติดต่อAdmin
+        </a>
+        <button type="button" class="btn btn-outline" onclick="copyAdminEmail()">คัดลอกอีเมล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Drawer -->
+  <aside id="cartDrawer" class="cart-drawer" aria-label="ตะกร้าสินค้า">
+    <div class="cart-header">
+      <h3 style="font-size:1.08rem;">ตะกร้าสินค้าของคุณ</h3>
+      <button class="btn btn-outline btn-sm" onclick="toggleCart(false)">ปิด ✕</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-footer">
+      <div class="cart-total-row">
+        <span>ยอดรวมทั้งหมด</span>
+        <strong id="cartTotal">฿0</strong>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="checkoutCart()">ดำเนินการสั่งซื้อ</button>
+    </div>
+  </aside>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div id="imageLightbox" class="image-lightbox" onclick="closeImageLightbox()" role="dialog" aria-modal="true" aria-label="ดูรูปสินค้าขนาดเต็ม">
+    <button type="button" class="lightbox-close" onclick="closeImageLightbox()" aria-label="ปิดรูปเต็มจอ">✕</button>
+    <button type="button" class="lightbox-nav-btn prev" onclick="event.stopPropagation(); stepLightboxImage(-1)" aria-label="รูปก่อนหน้า">‹</button>
+    <div class="lightbox-stage" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="" />
+    </div>
+    <button type="button" class="lightbox-nav-btn next" onclick="event.stopPropagation(); stepLightboxImage(1)" aria-label="รูปถัดไป">›</button>
+    <div id="lightboxCaption" class="lightbox-caption"></div>
+  </div>
+
+  <!-- Full-Screen Google Login Page -->
+  <section id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-labelledby="loginHeading">
+    <div class="login-shell">
+      <div class="login-brand-side">
+        <div>
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+            <div class="brand-icon" style="background:rgba(255,255,255,0.2); box-shadow:none;">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                <path d="M3 6h18"></path><path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </div>
+            <strong style="font-size:1.15rem;">Smart Shopping</strong>
+          </div>
+          <h2 style="font-size:1.65rem; line-height:1.3; margin-bottom:10px;">ยินดีต้อนรับสู่<br />ระบบแนะนำสินค้าอัจฉริยะ</h2>
+          <p style="font-size:0.9rem; color:rgba(255,255,255,0.85);">
+            เข้าสู่ระบบด้วยบัญชี Google เพื่อเลือกช้อปสินค้า 24 รายการ เปรียบเทียบสีจริง และให้ SmartBot แนะนำสินค้าที่เหมาะกับคุณ
+          </p>
+          <ul class="login-feature-list">
+            <li><span class="login-feature-badge">✓</span> เข้าสู่ระบบรวดเร็วและปลอดภัยด้วย Google Login</li>
+            <li><span class="login-feature-badge">✓</span> บันทึกตะกร้าสินค้าและประวัติการสั่งซื้ออัตโนมัติ</li>
+            <li><span class="login-feature-badge">✓</span> SmartBot วิเคราะห์งบประมาณและสไตล์เฉพาะบุคคล</li>
+          </ul>
+        </div>
+        <div style="font-size:0.78rem; color:rgba(255,255,255,0.75);">
+          Admin: กฤษณะ จันทร์ทอง • 684234015@parichat.skru.ac.th
+        </div>
+      </div>
+
+      <div class="login-form-side">
+        <!-- Main Auth Container (Login + Register Tabs) -->
+        <div id="loginMainView">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+            <h2 id="loginHeading" style="font-size:1.35rem;">เข้าสู่ระบบ</h2>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeLoginScreen()">ปิด ✕</button>
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button type="button" id="tabLoginBtn" class="auth-tab-btn active" onclick="switchAuthTab('login')" role="tab">เข้าสู่ระบบ</button>
+            <button type="button" id="tabRegisterBtn" class="auth-tab-btn" onclick="switchAuthTab('register')" role="tab">สมัครสมาชิก</button>
+          </div>
+
+          <div id="authAlert" class="auth-alert" role="alert"></div>
+
+          <!-- Login Panel -->
+          <div id="loginFormPanel">
+            <button type="button" class="google-signin-btn" onclick="startGoogleLogin()">
+              <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <span>ดำเนินการต่อด้วย Google</span>
+            </button>
+            <div id="gisButtonContainer" style="margin-top:8px;"></div>
+
+            <div class="login-divider">หรือเข้าสู่ระบบด้วยบัญชีสมาชิก</div>
+
+            <form onsubmit="handleEmailLogin(event)">
+              <div class="login-field">
+                <label for="loginEmail">อีเมล</label>
+                <input id="loginEmail" type="email" placeholder="example@gmail.com" required />
+              </div>
+              <div class="login-field">
+                <label for="loginPassword">รหัสผ่าน</label>
+                <input id="loginPassword" type="password" placeholder="กรอกรหัสผ่านของคุณ" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">เข้าสู่ระบบ</button>
+            </form>
+
+            <div style="text-align:center; margin-top:12px; font-size:0.84rem; color:var(--text-muted);">
+              ยังไม่มีบัญชีสมาชิก?
+              <button type="button" onclick="switchAuthTab('register')" style="background:none; border:none; color:var(--primary); font-weight:700; cursor:pointer;">สมัครสมาชิกเลย</button>
+            </div>
+          </div>
+
+          <!-- Register Panel -->
+          <div id="registerFormPanel" style="display:none;">
+            <form onsubmit="handleRegister(event)">
+              <div class="login-field">
+                <label for="regName">ชื่อ-นามสกุล *</label>
+                <input id="regName" type="text" placeholder="เช่น กฤษณะ จันทร์ทอง" required />
+              </div>
+              <div class="login-field">
+                <label for="regEmail">อีเมล *</label>
+                <input id="regEmail" type="email" placeholder="example@gmail.com" required />
+              </div>
+              <div class="login-field">
+                <label for="regPhone">เบอร์โทรศัพท์ (ไม่บังคับ)</label>
+                <input id="regPhone" type="tel" placeholder="08X-XXX-XXXX" />
+              </div>
+              <div class="login-field-row">
+                <div class="login-field">
+                  <label for="regPassword">รหัสผ่าน * (อย่างน้อย 6 ตัว)</label>
+                  <input id="regPassword" type="password" placeholder="••••••••" minlength="6" required />
+                </div>
+                <div class="login-field">
+                  <label for="regConfirm">ยืนยันรหัสผ่าน *</label>
+                  <input id="regConfirm" type="password" placeholder="••••••••" minlength="6" required />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">สร้างบัญชีสมาชิก</button>
+            </form>
+
+            <div class="login-divider">หรือสมัครด่วนด้วย Google</div>
+
+            <button type="button" class="google-signin-btn" onclick="startGoogleLogin()" style="padding:10px 16px; font-size:0.9rem;">
+              <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <span>สมัครและเข้าสู่ระบบด้วย Google</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn-outline" style="width:100%; margin-top:12px; font-size:0.83rem;" onclick="continueAsGuest()">
+            เข้าชมสินค้าโดยยังไม่เข้าสู่ระบบ (Guest)
+          </button>
+        </div>
+
+        <!-- Google Account Chooser View -->
+        <div id="googleChooserView" class="google-chooser-panel">
+          <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+            <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <div>
+              <h3 style="font-size:1.1rem; line-height:1.2;">เลือกบัญชี Google</h3>
+              <p style="font-size:0.8rem; color:var(--text-muted);">เพื่อดำเนินการต่อยัง <strong>Smart Shopping</strong></p>
+            </div>
+          </div>
+
+          <button type="button" class="google-account-row" onclick="completeGoogleLogin({ name: 'กฤษณะ จันทร์ทอง', email: '684234015@parichat.skru.ac.th', avatar: '../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg', role: 'Admin' })">
+            <div class="google-acc-avatar">
+              <img src="../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg" alt="กฤษณะ จันทร์ทอง" />
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:700; font-size:0.9rem;">กฤษณะ จันทร์ทอง <span style="font-size:0.7rem; background:var(--primary-soft); color:var(--primary); padding:2px 6px; border-radius:999px; margin-left:4px;">Admin</span></div>
+              <div style="font-size:0.78rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">684234015@parichat.skru.ac.th</div>
+            </div>
+          </button>
+
+          <button type="button" class="google-account-row" onclick="completeGoogleLogin({ name: 'สมชาย ใจดี', email: 'somchai.jaidee@gmail.com', avatar: '', role: 'Member' })">
+            <div class="google-acc-avatar" style="background:#0ea5e9;">ส</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:700; font-size:0.9rem;">สมชาย ใจดี</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">somchai.jaidee@gmail.com</div>
+            </div>
+          </button>
+
+          <div style="border-top:1px solid var(--border); margin:12px 0; padding-top:12px;">
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">+ ใช้บัญชี Google อื่น</div>
+            <form onsubmit="handleCustomGoogleLogin(event)">
+              <div class="login-field">
+                <input id="customGoogleName" type="text" placeholder="ชื่อ-นามสกุลของคุณ" required />
+              </div>
+              <div class="login-field">
+                <input id="customGoogleEmail" type="email" placeholder="อีเมล Google เช่น yourname@gmail.com" required />
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" class="btn btn-outline" onclick="showLoginMainView()">← ย้อนกลับ</button>
+                <button type="submit" class="btn btn-primary" style="flex:1;">เข้าสู่ระบบด้วยบัญชีนี้</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- User Account Profile Modal -->
+  <div id="accountModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle" style="max-width:440px;">
+    <div class="admin-modal-header">
+      <button class="modal-close" onclick="closeAccountModal()" aria-label="ปิดหน้าต่าง">✕</button>
+      <div id="accountAvatar" class="admin-avatar" style="width:88px; height:88px; cursor:default;"></div>
+      <h2 id="accountModalTitle" style="font-size:1.2rem; margin-bottom:2px;"></h2>
+      <p id="accountModalEmail" style="font-size:0.84rem; color:rgba(255,255,255,0.88);"></p>
+      <div id="accountProviderBadge" class="google-verified-badge"></div>
+    </div>
+    <div class="modal-content">
+      <div id="accountOrdersSummary" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; font-size:0.88rem; color:var(--text-muted); margin-bottom:16px;"></div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeAccountModal()">เลือกช้อปต่อ</button>
+        <button type="button" class="btn btn-primary" style="background:var(--danger); box-shadow:none;" onclick="logoutUser()">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ==========================================
+    // 1. PRODUCT CATALOG DATA
+    // ==========================================
+    const PRODUCTS = [
+      {
+        id: "p1",
+        name: "Raycon Everyday Open Earbuds",
+        category: "แก็ดเจ็ต & ไอที",
+        price: 1890,
+        oldPrice: 2490,
+        rating: 4.9,
+        reviews: 312,
+        badge: "ขายดี",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #e0e7ff, #dbeafe)",
+        iconColor: "#3730a3",
+        icon: "headphones",
+        colors: [
+          { name: "ดำแมตต์", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/2404/0041/files/O15_BLA_IMG2_1ddc0f96-909d-44eb-b15d-70bf2b496d24.png?v=1790801916" },
+          { name: "น้ำเงินโอเชียน", hex: "#2563eb", url: "https://cdn.shopify.com/s/files/1/2404/0041/files/O15_BLU_IMG2.png?v=1790801992" },
+          { name: "ม่วงลาเวนเดอร์", hex: "#7c3aed", url: "https://cdn.shopify.com/s/files/1/2404/0041/files/O15_PUR_IMG2.png?v=1790802035" }
+        ],
+        desc: "หูฟังไร้สายแบบ Open-Ear ใส่สบายไม่อุดหู เบสแน่น ไมค์คมชัด กันน้ำกันเหงื่อ ใช้งานต่อเนื่องสูงสุด 30 ชั่วโมง",
+        specs: [
+          "ดีไซน์ Open-Ear ใส่สบายทั้งวัน ไม่เจ็บช่องหู รับรู้เสียงรอบข้างได้อย่างปลอดภัย",
+          "กันน้ำกันเหงื่อระดับ IPX5 เหมาะทั้งทำงาน เดินทาง และออกกำลังกาย",
+          "เชื่อมต่อ Bluetooth 5.3 เสถียร ชาร์จไว 10 นาที ใช้งานได้ 2 ชั่วโมง"
+        ],
+        bestFor: "คนทำงาน นักวิ่ง นักเดินทาง และผู้ที่ชอบฟังเพลงนานๆ โดยไม่เมื่อยหู",
+        tags: ["หูฟัง", "ฟังเพลง", "ทำงาน", "เดินทาง", "ออกกำลังกาย", "ของขวัญ", "wfh", "bluetooth", "ไร้สาย"],
+        useCases: ["work", "music", "travel", "fitness", "gift"]
+      },
+      {
+        id: "p2",
+        name: "Satechi FindAll Magnetic Wallet Stand",
+        category: "แก็ดเจ็ต & ไอที",
+        price: 1190,
+        oldPrice: 1590,
+        rating: 4.8,
+        reviews: 215,
+        badge: "ลด 25%",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #f1f5f9, #e2e8f0)",
+        iconColor: "#334155",
+        icon: "battery",
+        colors: [
+          { name: "ดำคลาสสิก", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/FindallWalletStandBlack1.webp?v=1795055852" },
+          { name: "ครีมทราย", hex: "#d6c5b3", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/FindAllMagneticWalletStandSand1_9a30ade8-f031-44f9-8ce7-5aabffdd74a5.webp?v=1794890622" },
+          { name: "แดงเบอร์กันดี", hex: "#7f1d1d", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/FindAllMagneticWalletStandBurgandy1.webp?v=1794890622" }
+        ],
+        desc: "กระเป๋าใส่บัตรแม่เหล็ก MagSafe พร้อมขาตั้งมือถือพับได้ และชิปติดตามตำแหน่งรองรับ Apple Find My ในตัว",
+        specs: [
+          "แม่เหล็กแรงดูดสูง ยึดติดแน่นกับมือถือ ใส่บัตรได้สูงสุด 4 ใบ",
+          "กางเป็นขาตั้งมือถือได้ทั้งแนวตั้งและแนวนอน สะดวกเวลาประชุมหรือดูคลิป",
+          "แบตเตอรี่ชาร์จไร้สายได้ ใช้งานได้นานสูงสุด 8 เดือนต่อการชาร์จ 1 ครั้ง"
+        ],
+        bestFor: "ผู้ใช้สมาร์ทโฟนที่ชอบพกของน้อยชิ้น คนขี้ลืม และเหมาะซื้อเป็นของขวัญสุดล้ำ",
+        tags: ["magsafe", "กระเป๋าบัตร", "ขาตั้งมือถือ", "แก็ดเจ็ต", "ของขวัญ", "เดินทาง", "ประหยัด", "งบน้อย"],
+        useCases: ["travel", "gift", "work", "budget"]
+      },
+      {
+        id: "p3",
+        name: "Satechi Core USB-C to 4K HDMI Adapter",
+        category: "แก็ดเจ็ต & ไอที",
+        price: 890,
+        oldPrice: 1190,
+        rating: 4.8,
+        reviews: 189,
+        badge: "งบประหยัด",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #e0e7ff, #fce7f3)",
+        iconColor: "#4338ca",
+        icon: "monitor",
+        colors: [
+          { name: "น้ำเงินคราม", hex: "#3730a3", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/CoreUSB-Cto4KHDMIAdapterindigo2.webp?v=1794187710" },
+          { name: "ชมพูบลัช", hex: "#f472b6", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/CoreUSB-Cto4KHDMIAdapterblush2.webp?v=1794188713" },
+          { name: "เหลืองซิตรัส", hex: "#eab308", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/CoreUSB-Cto4KHDMIAdaptercitrus2.webp?v=1794188033" }
+        ],
+        desc: "หัวแปลง USB-C เป็น HDMI รองรับภาพคมชัดระดับ 4K 60Hz สายถักแข็งแรง เสียบใช้งานได้ทันทีไม่ต้องลงไดรเวอร์",
+        specs: [
+          "รองรับความละเอียดสูงสุด 4K@60Hz ภาพลื่นไหลสีสันตรงปก",
+          "ใช้ได้กับ MacBook, iPad, โน้ตบุ๊ก Windows และมือถือที่รองรับ USB-C DP",
+          "ตัวเรือนอะลูมิเนียมระบายความร้อนดีเยี่ยม น้ำหนักเบาพกพาง่าย"
+        ],
+        bestFor: "คนทำงานที่ต้องพรีเซนต์งาน นักศึกษา และผู้ที่ต้องการต่อโน้ตบุ๊กเข้าจอมอนิเตอร์หรือทีวี",
+        tags: ["usb-c", "hdmi", "4k", "หัวแปลง", "ทำงาน", "เรียน", "พรีเซนต์", "งบน้อย", "ประหยัด"],
+        useCases: ["work", "study", "budget", "travel"]
+      },
+      {
+        id: "p4",
+        name: "Orbitkey 2-in-1 Tech Pouch",
+        category: "แก็ดเจ็ต & ไอที",
+        price: 1490,
+        oldPrice: 1890,
+        rating: 4.9,
+        reviews: 174,
+        badge: "จัดระเบียบ",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #f1f5f9, #fef3c7)",
+        iconColor: "#78350f",
+        icon: "bag",
+        colors: [
+          { name: "ดำออบซิเดียน", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0932/4482/files/Orbitkey-ProfessionalsRange-2in1TechPouch-Black-1.jpg?v=1793164316" },
+          { name: "น้ำตาลเอสเปรสโซ่", hex: "#5c4033", url: "https://cdn.shopify.com/s/files/1/0932/4482/files/Orbitkey-ProfessionalsRange-2in1TechPouch-Espresso-1.jpg?v=1793164316" }
+        ],
+        desc: "กระเป๋าจัดระเบียบสายชาร์จ พาวเวอร์แบงค์ และเมาส์ แบบ 2-in-1 ถอดกระเป๋าใบเล็กด้านในแยกวางบนโต๊ะได้",
+        specs: [
+          "ช่องแบ่งยืดหยุ่น เก็บหัวชาร์จ สาย USB เมาส์ และแฟลชไดรฟ์ไม่พันกัน",
+          "เปิดซิปตั้งวางบนโต๊ะทำงานได้ทันที หยิบของสะดวก",
+          "ผ้ากันละอองน้ำรีไซเคิล ทนทาน ทำความสะอาดง่าย"
+        ],
+        bestFor: "คนพกแก็ดเจ็ตเยอะ สาย Digital Nomad และพนักงานออฟฟิศที่ชอบความเป็นระเบียบ",
+        tags: ["กระเป๋าแก็ดเจ็ต", "จัดระเบียบ", "สายชาร์จ", "เดินทาง", "ทำงาน", "ของขวัญ", "wfh"],
+        useCases: ["travel", "work", "gift", "budget"]
+      },
+      {
+        id: "p5",
+        name: "Branch Ergonomic Chair Lite",
+        category: "ทำงาน & ออฟฟิศ",
+        price: 4990,
+        oldPrice: 6590,
+        rating: 4.9,
+        reviews: 342,
+        badge: "ลด 24%",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #f1f5f9, #e2e8f0)",
+        iconColor: "#334155",
+        icon: "chair",
+        colors: [
+          { name: "ดำกราไฟต์", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0124/5662/4187/files/20260817_ErgonomicChairLiteMesh-Black_View01.webp?v=1789374917" },
+          { name: "เทาโบลเดอร์", hex: "#94a3b8", url: "https://cdn.shopify.com/s/files/1/0124/5662/4187/files/20260817_ErgonomicChairLiteMesh-Boulder_View01.webp?v=1789374722" },
+          { name: "เขียวเอเวอร์เกลด", hex: "#2f5d50", url: "https://cdn.shopify.com/s/files/1/0124/5662/4187/files/20260817_ErgonomicChairLiteMesh-Everglade_View01.webp?v=1789374648" }
+        ],
+        desc: "เก้าอี้เพื่อสุขภาพพนักพิงผ้าตาข่ายระบายอากาศ รองรับส่วนโค้งหลัง Lumbar Support นั่งทำงานนานไม่ปวดหลัง",
+        specs: [
+          "ปรับความสูง ที่วางแขน แรงต้านเอนหลัง และจุดรองรับเอวได้ 6 จุด",
+          "เบาะโฟมความหนาแน่นสูง นั่งนุ่มกระชับไม่ยุบตัว",
+          "รับประกันโครงสร้างและโช้คแก๊สนาน 3 ปี"
+        ],
+        bestFor: "คนทำงาน Work from Home โปรแกรมเมอร์ และคนที่นั่งหน้าคอมเกินวันละ 6 ชั่วโมง",
+        tags: ["เก้าอี้", "เก้าอี้เพื่อสุขภาพ", "ทำงาน", "wfh", "สุขภาพ", "ปวดหลัง", "ออฟฟิศ", "เกม"],
+        useCases: ["work", "health", "gaming"]
+      },
+      {
+        id: "p6",
+        name: "Branch Gather Swivel Chair",
+        category: "ทำงาน & ออฟฟิศ",
+        price: 3890,
+        oldPrice: 4990,
+        rating: 4.8,
+        reviews: 168,
+        badge: "ดีไซน์มินิมอล",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #fef9c3, #f1f5f9)",
+        iconColor: "#a16207",
+        icon: "chair",
+        colors: [
+          { name: "ครีมโบน", hex: "#e7e5e4", url: "https://cdn.shopify.com/s/files/1/0124/5662/4187/files/20260218_Branch_GatherCollection_Swivel_Bone_3-4Front1.png?v=1788559065" },
+          { name: "เทาฟ้าโอเวอร์แคสต์", hex: "#94a3b8", url: "https://cdn.shopify.com/s/files/1/0124/5662/4187/files/20260214_Branch_GatherCollection_Swivel_Overcast_3-4Front1_fec7bf5e-8ce3-45ec-8909-0a4f7592380b.jpg?v=1788559081" },
+          { name: "เหลืองซันฟลาวเวอร์", hex: "#eab308", url: "https://cdn.shopify.com/s/files/1/0124/5662/4187/files/sunflower-swivel-front1.png?v=1788559045" }
+        ],
+        desc: "เก้าอี้ทำงานหมุนได้ 360 องศา บุผ้าทอพรีเมียมสัมผัสนุ่ม ดีไซน์โค้งโอบรับแผ่นหลัง เข้าได้กับทุกมุมห้องคอนโด",
+        specs: [
+          "ฐาน 4 แฉกหมุนลื่น 360° แข็งแรงรับน้ำหนักได้สูงสุด 125 กก.",
+          "เบาะนั่งกว้าง นุ่มสบาย เหมาะทั้งนั่งทำงาน อ่านหนังสือ และมุมรับแขก",
+          "ผ้าหุ้มเคลือบกันคราบเบื้องต้น ดูแลรักษาง่าย"
+        ],
+        bestFor: "สายแต่งห้องทำงานมินิมอล ชาวคอนโด และนักศึกษาที่อยากได้เก้าอี้สวยนั่งสบาย",
+        tags: ["เก้าอี้", "เก้าอี้ทำงาน", "แต่งห้อง", "ทำงาน", "คอนโด", "wfh", "เรียน"],
+        useCases: ["work", "home", "study"]
+      },
+      {
+        id: "p7",
+        name: "Satechi Form Desk Mat",
+        category: "ทำงาน & ออฟฟิศ",
+        price: 990,
+        oldPrice: 1290,
+        rating: 4.8,
+        reviews: 246,
+        badge: "จัดโต๊ะสวย",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #e0e7ff, #fef3c7)",
+        iconColor: "#4338ca",
+        icon: "keyboard",
+        colors: [
+          { name: "น้ำเงินคราม", hex: "#3730a3", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/FormDeskMatindigo6.webp?v=1794182529" },
+          { name: "ชมพูบลัช", hex: "#f472b6", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/FormDeskMatblush1.webp?v=1794182833" },
+          { name: "เหลืองซิตรัส", hex: "#eab308", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/FormDeskMatcitrus1.webp?v=1794183451" }
+        ],
+        desc: "แผ่นรองโต๊ะทำงานขนาดใหญ่พิเศษ ผิวเรียบเลื่อนเมาส์ลื่นไหล กันน้ำ กันรอยขีดข่วน ปกป้องพื้นผิวโต๊ะทำงาน",
+        specs: [
+          "รองรับทั้งคีย์บอร์ดและเมาส์ครบพื้นที่ นุ่มรองข้อมือเวลาพิมพ์นานๆ",
+          "เช็ดทำความสะอาดคราบกาแฟหรือน้ำได้ง่ายในพริบตา",
+          "ด้านล่างยึดเกาะพื้นโต๊ะแน่น ไม่เลื่อนหลุดขณะใช้งาน"
+        ],
+        bestFor: "สายจัดโต๊ะคอมพิวเตอร์ พนักงานออฟฟิศ นักศึกษา และผู้ที่ทำงาน Work from Home",
+        tags: ["แผ่นรองโต๊ะ", "แผ่นรองเมาส์", "โต๊ะคอม", "ทำงาน", "wfh", "เรียน", "งบน้อย", "ประหยัด", "ของขวัญ"],
+        useCases: ["work", "study", "budget", "gift", "gaming"]
+      },
+      {
+        id: "p8",
+        name: "Satechi Slim Wireless Keypad",
+        category: "ทำงาน & ออฟฟิศ",
+        price: 1290,
+        oldPrice: 1690,
+        rating: 4.7,
+        reviews: 152,
+        badge: "ลด 24%",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #f1f5f9, #dbeafe)",
+        iconColor: "#475569",
+        icon: "keyboard",
+        colors: [
+          { name: "เทาสเปซเกรย์", hex: "#475569", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/SATECHI_KEYPAD_update_SPACEGRAY_3.png?v=1795089763" },
+          { name: "เงินซิลเวอร์", hex: "#cbd5e1", url: "https://cdn.shopify.com/s/files/1/1520/4366/files/SATECHI_KEYPAD_update_SILVER_1.png?v=1795090041" }
+        ],
+        desc: "แป้นพิมพ์ตัวเลขไร้สาย Bluetooth อะลูมิเนียมบางเฉียบ กดนุ่มเงียบ ช่วยคีย์ข้อมูลบัญชีและ Excel ได้ไวขึ้นเท่าตัว",
+        specs: [
+          "เชื่อมต่อไร้สาย Bluetooth 5.0 รองรับทั้ง macOS, iPadOS และ Windows",
+          "ชาร์จไฟผ่านพอร์ต USB-C ใช้งานได้นานสูงสุด 50 ชั่วโมง",
+          "ขนาดกะทัดรัด พกพาคู่โน้ตบุ๊กขนาด 13–14 นิ้วได้ลงตัว"
+        ],
+        bestFor: "นักบัญชี นักวิเคราะห์ข้อมูล พนักงานออฟฟิศ และผู้ใช้ MacBook/โน้ตบุ๊กที่ไม่มี Numpad",
+        tags: ["คีย์บอร์ด", "นัมแพด", "ทำงาน", "excel", "บัญชี", "wfh", "ออฟฟิศ", "ไร้สาย", "เรียน"],
+        useCases: ["work", "study", "budget"]
+      },
+      {
+        id: "p9",
+        name: "Manduka GRP Adapt Yoga Mat 4mm",
+        category: "สุขภาพ & ออกกำลังกาย",
+        price: 1690,
+        oldPrice: 2290,
+        rating: 4.9,
+        reviews: 278,
+        badge: "กันลื่นพิเศษ",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #dcfce7, #d1fae5)",
+        iconColor: "#047857",
+        icon: "fitness",
+        colors: [
+          { name: "ดำคาร์บอน", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/GRP-ADAPT-LITE-2-CARBON-BLACK_02.jpg?v=1764829327" },
+          { name: "เขียวลา รานา", hex: "#4d7c0f", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/GRP-ADAPT-LITE-2-LA-RANA_02.jpg?v=1764829409" },
+          { name: "ม่วงอินดัลจ์", hex: "#6b21a8", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/GRP-ADAPT-LITE-2-INDULGE_02.jpg?v=1764829372" }
+        ],
+        desc: "เสื่อโยคะและออกกำลังกายรุ่นพรีเมียม ผิวหน้า Satin Grip ยึดเกาะแน่นแม้เหงื่อออกมาก ไม่ลื่นไถล ซับแรงกระแทกข้อเข่าดีเยี่ยม",
+        specs: [
+          "ซึมซับความชื้นไว ไม่ต้องใช้ผ้าปูทับแม้เล่นโยคะร้อนหรือเวทเทรนนิ่ง",
+          "หนา 4 มม. แน่นยืดหยุ่น พกพาสะดวก น้ำหนักเบา",
+          "วัสดุยางธรรมชาติเป็นมิตรต่อสิ่งแวดล้อม ไร้กลิ่นฉุน"
+        ],
+        bestFor: "สายโยคะ พิลาทิส และผู้ที่ออกกำลังกายที่บ้านเป็นประจำ",
+        tags: ["เสื่อโยคะ", "โยคะ", "ออกกำลังกาย", "สุขภาพ", "ฟิตเนส", "ลดน้ำหนัก", "บ้าน"],
+        useCases: ["fitness", "health", "home"]
+      },
+      {
+        id: "p10",
+        name: "Manduka Arc Neck Bolster",
+        category: "สุขภาพ & ออกกำลังกาย",
+        price: 1190,
+        oldPrice: 1590,
+        rating: 4.8,
+        reviews: 164,
+        badge: "คลายปวดคอ",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #d1fae5, #e0e7ff)",
+        iconColor: "#0f766e",
+        icon: "fitness",
+        colors: [
+          { name: "เขียวเสจ", hex: "#6b8e78", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4L501C595-ARC-NECK-PILLOW-SAGE-SOLID_02.jpg?v=1795144457" },
+          { name: "น้ำเงินมิดไนท์", hex: "#1e3a5f", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4L501C030-ARC-NECK-PILLOW-MIDNIGHT_02.jpg?v=1795144457" },
+          { name: "ม่วงเอลเดอร์เบอร์รี", hex: "#581c4c", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4L501C460-ARC-NECK-PILLOW-ELDERBERRY_02.jpg?v=1795144457" }
+        ],
+        desc: "หมอนรองคอทรงโค้งออกแบบตามสรีระกระดูกต้นคอ ช่วยยืดคลายความตึงเครียดของบ่าไหล่จากการนั่งทำงานหรือเล่นมือถือ",
+        specs: [
+          "ปลอกผ้าคอตตอนออร์แกนิกนุ่มระบายอากาศ ถอดซักทำความสะอาดได้",
+          "รองรับทั้งการยืดเหยียดกล้ามเนื้อคอ หลังออกกำลังกาย และการพักผ่อน",
+          "น้ำหนักเบา พกพาไปใช้ที่ออฟฟิศหรือบนรถได้สะดวก"
+        ],
+        bestFor: "คนเป็นออฟฟิศซินโดรม ปวดคอบ่าไหล่ สายโยคะ และผู้ที่ต้องการพักผ่อนอย่างเต็มที่",
+        tags: ["หมอนรองคอ", "สุขภาพ", "ปวดคอ", "ออฟฟิศซินโดรม", "นอน", "ผ่อนคลาย", "โยคะ", "ของขวัญ"],
+        useCases: ["health", "fitness", "work", "gift", "budget"]
+      },
+      {
+        id: "p11",
+        name: "Manduka Embrace Weighted Blanket",
+        category: "สุขภาพ & ออกกำลังกาย",
+        price: 2490,
+        oldPrice: 3290,
+        rating: 4.9,
+        reviews: 203,
+        badge: "หลับสนิท",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #ede9fe, #fef3c7)",
+        iconColor: "#5b21b6",
+        icon: "fitness",
+        colors: [
+          { name: "น้ำเงินมิดไนท์", hex: "#1e3a5f", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4G401A030-EMBRACE-WEIGHTED-BLANKET-MIDNIGHT_01.jpg?v=1795024676" },
+          { name: "ครีมทราย", hex: "#d6c5b3", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4G401AT20-EMBRACE-WEIGHTED-BLANKET-SAND_01.jpg?v=1795024676" },
+          { name: "ม่วงเอลเดอร์เบอร์รี", hex: "#581c4c", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4G401A460-EMBRACE-WEIGHTED-BLANKET-ELDERBERRY_01.jpg?v=1795024676" }
+        ],
+        desc: "ผ้าห่มถ่วงน้ำหนักเพื่อสุขภาพ กระจายแรงกดอ่อนโยนทั่วตัว ช่วยลดความเครียด คลายกังวล และหลับลึกได้เร็วขึ้น",
+        specs: [
+          "เย็บล็อกช่องถ่วงน้ำหนักสม่ำเสมอ ไม่กองรวมกันเป็นก้อน",
+          "เนื้อผ้านุ่มเย็น ระบายอากาศดี ห่มสบายได้ในห้องแอร์ตลอดคืน",
+          "ช่วยยกระดับคุณภาพการนอนและฟื้นฟูร่างกายหลังทำงานหนัก"
+        ],
+        bestFor: "คนนอนหลับยาก ทำงานเครียด และผู้ที่อยากดูแลสุขภาพการนอนอย่างจริงจัง",
+        tags: ["ผ้าห่ม", "สุขภาพ", "นอน", "หลับสบาย", "ผ่อนคลาย", "บ้าน", "คอนโด", "ของขวัญ"],
+        useCases: ["health", "home", "gift"]
+      },
+      {
+        id: "p12",
+        name: "Manduka Nomad Scented Sleep Mask",
+        category: "สุขภาพ & ออกกำลังกาย",
+        price: 590,
+        oldPrice: 790,
+        rating: 4.8,
+        reviews: 319,
+        badge: "ต่ำกว่าหกร้อย",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #e0e7ff, #d1fae5)",
+        iconColor: "#3730a3",
+        icon: "fitness",
+        colors: [
+          { name: "น้ำเงินมิดไนท์", hex: "#1e3a5f", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4K301A030-NOMAD-SLEEP-MASK-SCENTED-MIDNIGHT_01.jpg?v=1795142689" },
+          { name: "เขียวเสจ", hex: "#6b8e78", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4K301A595-NOMAD-SLEEP-MASK-SCENTED-SAGE-SOLID_01.jpg?v=1795142689" },
+          { name: "ม่วงเอลเดอร์เบอร์รี", hex: "#581c4c", url: "https://cdn.shopify.com/s/files/1/0132/3529/0170/files/4K301A460-NOMAD-SLEEP-MASK-SCENTED-ELDERBERRY_01.jpg?v=1795142689" }
+        ],
+        desc: "ผ้าปิดตานอนหลับบุนุ่มกลิ่นลาเวนเดอร์อ่อนๆ บล็อกแสงรบกวน 100% ใส่สบายไม่กดทับดวงตา เหมาะทั้งนอนบ้านและเดินทาง",
+        specs: [
+          "สายรัดนุ่มปรับระดับได้ ไม่รัดศีรษะและไม่ดึงรั้งเส้นผม",
+          "มีซองสมุนไพรอโรมาด้านในช่วยผ่อนคลายสายตาหลังจ้องจอนาน",
+          "พับเก็บพกพาขึ้นเครื่องบินหรือพักกลางวันที่ออฟฟิศได้สะดวก"
+        ],
+        bestFor: "คนหลับยาก นักเดินทางบนเครื่องบิน และเหมาะซื้อเป็นของขวัญงบประหยัด",
+        tags: ["ผ้าปิดตา", "นอน", "สุขภาพ", "เดินทาง", "อโรมา", "ผ่อนคลาย", "งบน้อย", "ประหยัด", "ของขวัญ"],
+        useCases: ["health", "travel", "budget", "gift"]
+      },
+      {
+        id: "p13",
+        name: "Fellow Espresso Series 1",
+        category: "บ้านอัจฉริยะ",
+        price: 7990,
+        oldPrice: 9900,
+        rating: 4.9,
+        reviews: 186,
+        badge: "ลด 19%",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #fef3c7, #fee2e2)",
+        iconColor: "#991b1b",
+        icon: "coffee",
+        colors: [
+          { name: "ดำแมตต์", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/files/Web_PDP_Series1_Black-0.png?v=1773440185" },
+          { name: "น้ำตาลช็อกโกแลต", hex: "#7c4a2d", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/files/Web_PDP_Series1_Malted-0.png?v=1773440266" },
+          { name: "แดงเชอร์รี", hex: "#b91c1c", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/files/Web_PDP_Series1_CherryRed-0.png?v=1773440658" }
+        ],
+        desc: "เครื่องชงกาแฟเอสเปรสโซ่อัจฉริยะ คุมอุณหภูมิ PID แม่นยำพร้อมก้านสตีมนมและหน้าจอปรับสูตรชง สกัดครีม่าเนียนระดับคาเฟ่",
+        specs: [
+          "ระบบคุมอุณหภูมิและแรงดันอัตโนมัติ ทำความร้อนพร้อมชงใน 25 วินาที",
+          "ก้านชงและด้ามจับไม้พรีเมียม ดีไซน์หรูวางแต่งครัวหรือมุมกาแฟได้สวยเด่น",
+          "ก้านสตีมนมแรงดันสูง ตีฟองนมทำลาเต้อาร์ตได้เนียนละเอียด"
+        ],
+        bestFor: "คอกาแฟตัวจริง สายแต่งบ้านสไตล์คาเฟ่ และคนทำงาน WFH ที่ดื่มกาแฟทุกวัน",
+        tags: ["กาแฟ", "เครื่องชงกาแฟ", "เอสเปรสโซ่", "บ้าน", "คอนโด", "wfh", "คาเฟ่", "พรีเมียม"],
+        useCases: ["home", "work", "premium", "gift"]
+      },
+      {
+        id: "p14",
+        name: "Fellow Aiden Precision Coffee Maker",
+        category: "บ้านอัจฉริยะ",
+        price: 4890,
+        oldPrice: 5990,
+        rating: 4.8,
+        reviews: 158,
+        badge: "ดริปอัตโนมัติ",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #f1f5f9, #e2e8f0)",
+        iconColor: "#334155",
+        icon: "coffee",
+        colors: [
+          { name: "ดำด้าน", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/files/Web_PDP_Aiden_Black_1_99a98586-862d-43e8-b0e1-f0bf8adfcf85.png?v=1773421041" },
+          { name: "ขาวด้าน", hex: "#f8fafc", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/files/AidenBrewer_MW_PDP_Image1_1.png?v=1773421041" },
+          { name: "เทาเซซามี", hex: "#a8a29e", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/files/Fellow_Aiden_PDP_Images_Sesame.png?v=1773421041" }
+        ],
+        desc: "เครื่องชงกาแฟดริปอัจฉริยะ ตั้งเวลาชงล่วงหน้าผ่านแอปได้ คุมอุณหภูมิและจังหวะการเทน้ำเหมือนบาริสต้ามืออาชีพ",
+        specs: [
+          "ชงได้ตั้งแต่ 1 แก้วจนถึงเหยือกใหญ่ 10 แก้ว รองรับทั้งกาแฟร้อนและ Cold Brew",
+          "เหยือกเก็บความร้อนสเตนเลสสองชั้น คงรสชาติหอมกรุ่นนานหลายชั่วโมง",
+          "ตั้งเวลาชงอัตโนมัติตอนเช้า ตื่นมาพร้อมกลิ่นกาแฟหอมๆ ทันที"
+        ],
+        bestFor: "คนชอบกาแฟดริป ครอบครัว และออฟฟิศขนาดเล็กที่ต้องการกาแฟรสชาติดีทุกเช้า",
+        tags: ["กาแฟ", "เครื่องชงกาแฟ", "ดริป", "บ้าน", "สมาร์ทโฮม", "คอนโด", "wfh"],
+        useCases: ["home", "work", "gift"]
+      },
+      {
+        id: "p15",
+        name: "Fellow Stagg EKG Electric Kettle",
+        category: "บ้านอัจฉริยะ",
+        price: 3490,
+        oldPrice: 4290,
+        rating: 4.9,
+        reviews: 412,
+        badge: "ยอดนิยม",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #f8fafc, #fef3c7)",
+        iconColor: "#1e293b",
+        icon: "coffee",
+        colors: [
+          { name: "ดำด้าน", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/files/Web_PDP_ReBrew_Stagg_v1_MB.png?v=1773427094" },
+          { name: "ขาวด้าน", hex: "#f8fafc", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/products/Stagg-EKG-02-Matte-White-01_e4af8b18-d71a-4bf1-b542-a588ccf29108.png?v=1773427094" },
+          { name: "ดำ-ไม้วอลนัท", hex: "#78350f", url: "https://cdn.shopify.com/s/files/1/0057/6235/1219/products/Stagg-EKG-03-Matte-Black-Walnut-01_26767e29-21af-4379-a1fa-27739f75a883.png?v=1773427094" }
+        ],
+        desc: "กาดริปกาแฟไฟฟ้าคอยาวควบคุมสายน้ำแม่นยำ ปรับอุณหภูมิได้ละเอียดทีละ 1°C พร้อมโหมดคงอุณหภูมินาน 60 นาที",
+        specs: [
+          "กำลังไฟ 1,200W ต้มน้ำเดือดเร็วทันใจ พร้อมนาฬิกาจับเวลาดริปบนฐาน",
+          "คอห่านออกแบบพิเศษ เทน้ำนุ่มสม่ำเสมอ เหมาะทั้งดริปกาแฟและชงชา",
+          "ตัวกาสเตนเลส 304 เกรดอาหาร เคลือบผิวด้านสวยหรู"
+        ],
+        bestFor: "สายดริปกาแฟ คอชา และคนรักงานดีไซน์มินิมอลสำหรับแต่งบ้านหรือซื้อเป็นของขวัญ",
+        tags: ["กาดริป", "กาต้มน้ำ", "กาแฟ", "ชา", "บ้าน", "คอนโด", "ของขวัญ", "คาเฟ่"],
+        useCases: ["home", "gift", "work"]
+      },
+      {
+        id: "p16",
+        name: "Levoit Superior Smart Air Humidifier",
+        category: "บ้านอัจฉริยะ",
+        price: 2990,
+        oldPrice: 3890,
+        rating: 4.8,
+        reviews: 234,
+        badge: "ลด 23%",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #e0f2fe, #cffafe)",
+        iconColor: "#0369a1",
+        icon: "air",
+        colors: [
+          { name: "ขาวมินิมอล", hex: "#f8fafc", url: "https://cdn.shopify.com/s/files/1/0497/0273/1927/files/levoit-superior-studio-smart-evaporative-humidifier-2550992.png?v=1792462751" },
+          { name: "ขาว-ฟ้าโอเชียน", hex: "#38bdf8", url: "https://cdn.shopify.com/s/files/1/0497/0273/1927/files/levoit-superior-studio-smart-evaporative-humidifier-6081922.jpg?v=1779264913" }
+        ],
+        desc: "เครื่องปรับสมดุลความชื้นและกรองอากาศระบบระเหยอัจฉริยะ ลดผิวแห้ง คอแห้ง และภูมิแพ้ในห้องแอร์ สั่งงานผ่านแอปได้",
+        specs: [
+          "ระบบระเหยไร้ฝุ่นขาว (Mist-Free) ไม่ทิ้งคราบเปียกบนเฟอร์นิเจอร์และอุปกรณ์ไอที",
+          "โหมด Sleep เสียงเงียบเพียง 21 เดซิเบล หลับสบายตลอดคืน",
+          "เซนเซอร์ตรวจวัดความชื้นอัตโนมัติ เชื่อมต่อแอป VeSync ได้"
+        ],
+        bestFor: "คนนอนห้องแอร์ทุกคืน คนเป็นภูมิแพ้ และครอบครัวที่มีเด็กเล็กหรือสัตว์เลี้ยง",
+        tags: ["เครื่องฟอกอากาศ", "เครื่องเพิ่มความชื้น", "บ้าน", "สุขภาพ", "ภูมิแพ้", "นอน", "คอนโด", "สมาร์ทโฮม"],
+        useCases: ["home", "health"]
+      },
+      {
+        id: "p17",
+        name: "Monos Aluminum Carry-On 20\"",
+        category: "ไลฟ์สไตล์ & เดินทาง",
+        price: 4590,
+        oldPrice: 5990,
+        rating: 4.9,
+        reviews: 267,
+        badge: "ขึ้นเครื่องได้",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #f1f5f9, #fef3c7)",
+        iconColor: "#334155",
+        icon: "bag",
+        colors: [
+          { name: "ดำคาเวียร์", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0032/2446/9568/files/PDP_Luggage_Aluminum_CarryOn_CaviarBlack_1_Front.jpg?v=1784587305" },
+          { name: "เงินแอสเพน", hex: "#cbd5e1", url: "https://cdn.shopify.com/s/files/1/0032/2446/9568/files/PDP_Luggage_Aluminum_CarryOn_AspenSilver_1_Front.jpg?v=1784587313" },
+          { name: "ทองแชมเปญ", hex: "#d4af37", url: "https://cdn.shopify.com/s/files/1/0032/2446/9568/files/PDP_Luggage_Aluminum_CarryOn_ChampagneGold_1_Front.jpg?v=1784587252" }
+        ],
+        desc: "กระเป๋าเดินทางอะลูมิเนียมเกรดอากาศยานขนาด 20 นิ้ว แข็งแรงหรูหรา ล้อคู่ Hinomoto ลื่นเงียบ 360° พร้อมล็อก TSA คู่",
+        specs: [
+          "ขนาด Carry-On นำขึ้นเครื่องบินได้ทุกสายการบิน",
+          "ตัวล็อกแบบก้ามปูไร้ซิป ปลอดภัยสูงกว่ากระเป๋าซิปทั่วไป",
+          "ภายในแบ่งช่องจัดระเบียบพร้อมสายรัดแน่นหนา 2 ฝั่ง"
+        ],
+        bestFor: "นักเดินทางสายพรีเมียม ทริป 2–4 วัน และผู้ที่เดินทางไปทำงานต่างจังหวัด/ต่างประเทศ",
+        tags: ["กระเป๋าเดินทาง", "เดินทาง", "เที่ยว", "เครื่องบิน", "ล้อลาก", "ทำงาน", "พรีเมียม"],
+        useCases: ["travel", "work", "premium"]
+      },
+      {
+        id: "p18",
+        name: "Monos Stow Backpack",
+        category: "ไลฟ์สไตล์ & เดินทาง",
+        price: 1890,
+        oldPrice: 2490,
+        rating: 4.8,
+        reviews: 229,
+        badge: "ลด 24%",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #d1fae5, #fef3c7)",
+        iconColor: "#065f46",
+        icon: "bag",
+        colors: [
+          { name: "ดำคลาสสิก", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0032/2446/9568/files/PDP_Bags_Stow_Backpack_Black_1_Front.jpg?v=1794868132" },
+          { name: "เขียวหยก", hex: "#2d6a4f", url: "https://cdn.shopify.com/s/files/1/0032/2446/9568/files/PDP_Bags_Stow_Backpack_Jade_1_Front.jpg?v=1794868470" },
+          { name: "น้ำตาลโอเคอร์", hex: "#b45309", url: "https://cdn.shopify.com/s/files/1/0032/2446/9568/files/PDP_Bags_Stow_Backpack_Ochre_1_Front.jpg?v=1794868411" }
+        ],
+        desc: "กระเป๋าเป้กันละอองน้ำดีไซน์เรียบหรู ใส่โน้ตบุ๊กได้ถึง 16 นิ้ว น้ำหนักเบา สะพายสบายพร้อมสายสอดคันชักกระเป๋าเดินทาง",
+        specs: [
+          "ช่องบุนวมกันกระแทกเฉพาะสำหรับแล็ปท็อปและแท็บเล็ต",
+          "ช่องหยิบของด่วนด้านหน้าและช่องซ่อนพาสปอร์ตด้านหลัง",
+          "ผ้าไนลอนกันน้ำทำความสะอาดง่าย ทรงสวยอยู่ทรงตลอดเวลา"
+        ],
+        bestFor: "คนทำงานออฟฟิศ นักศึกษา และนักเดินทางที่ต้องการกระเป๋าเป้ใบเดียวจบ",
+        tags: ["กระเป๋า", "เป้", "เดินทาง", "ทำงาน", "เรียน", "โน้ตบุ๊ก", "ของขวัญ", "กันน้ำ"],
+        useCases: ["travel", "work", "study", "gift"]
+      },
+      {
+        id: "p19",
+        name: "Stanley Flowstate Vacuum Bottle",
+        category: "ไลฟ์สไตล์ & เดินทาง",
+        price: 890,
+        oldPrice: 1190,
+        rating: 4.9,
+        reviews: 512,
+        badge: "คุ้มสุดๆ",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #fce7f3, #fef3c7)",
+        iconColor: "#be185d",
+        icon: "coffee",
+        colors: [
+          { name: "ดำกลอส", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0375/3269/6635/files/Web_PNG_Square-The_Flowstate_Mini_Bottle-6.7_oz_0.2_L-Black_Gloss-Front.png?v=1792162220" },
+          { name: "ครีมกลอส", hex: "#f5f0e6", url: "https://cdn.shopify.com/s/files/1/0375/3269/6635/files/Web_PNG_Square-The_Flowstate_Mini_Bottle-6.7_oz_0.2_L-Cream_Gloss-Front.png?v=1792162236" },
+          { name: "ชมพูโรสควอตซ์", hex: "#f472b6", url: "https://cdn.shopify.com/s/files/1/0375/3269/6635/files/Web_PNG_Square-The_Flowstate_Mini_Bottle-6.7_oz_0.2_L-Rose_Quartz_Gloss-Front.png?v=1792162251" }
+        ],
+        desc: "กระบอกน้ำเก็บความเย็นสุญญากาศสเตนเลส 304 ฝาปิดสนิทกันรั่ว 100% เก็บเย็นยาวนาน ไม่มีไอน้ำเกาะรอบขวด",
+        specs: [
+          "ผลิตจากสเตนเลสรีไซเคิล Food-Grade ปลอดสาร BPA ปลอดภัยต่อสุขภาพ",
+          "ฝาเกลียวกันรั่ว ใส่กระเป๋าเป้หรือกระเป๋าสะพายได้ไม่ต้องกลัวหก",
+          "เคลือบสีกลอสเงางาม ทนรอยขีดข่วน ล้างทำความสะอาดง่าย"
+        ],
+        bestFor: "นักเรียน พนักงานออฟฟิศ สายออกกำลังกาย และเหมาะซื้อเป็นของขวัญที่ใช้ได้ทุกวัน",
+        tags: ["ขวดน้ำ", "แก้วเก็บความเย็น", "กาแฟ", "ประหยัด", "งบน้อย", "ของขวัญ", "ทำงาน", "เรียน", "ออกกำลังกาย"],
+        useCases: ["budget", "gift", "work", "study", "fitness", "travel"]
+      },
+      {
+        id: "p20",
+        name: "Stanley Everyday Camp Cup 12oz",
+        category: "ไลฟ์สไตล์ & เดินทาง",
+        price: 790,
+        oldPrice: 1090,
+        rating: 4.8,
+        reviews: 348,
+        badge: "สายแคมป์ฮิต",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #dbeafe, #ede9fe)",
+        iconColor: "#1d4ed8",
+        icon: "coffee",
+        colors: [
+          { name: "ฟ้าสเลทบลู", hex: "#475569", url: "https://cdn.shopify.com/s/files/1/0375/3269/6635/files/Web_PNG_Square-The_Everyday_Camp_Cup_12oz_-_Slate_Blue_Drift_-Front.png?v=1787367512" },
+          { name: "ม่วงบลอสซัม", hex: "#9333ea", url: "https://cdn.shopify.com/s/files/1/0375/3269/6635/files/Web_PNG_Square-The_Everyday_Camp_Cup_-_12OZ_-_Purple_Blossom_Tile-Front.png?v=1787367530" },
+          { name: "เทาเทาป์", hex: "#78716c", url: "https://cdn.shopify.com/s/files/1/0375/3269/6635/files/Web_PNG_Square-The_Everyday_Camp_Cup_-_12OZ_-_Smokey_Taupe_Tile-Front.png?v=1787367546" }
+        ],
+        desc: "แก้วเก็บอุณหภูมิพร้อมหูจับและฝาปิดกันกระเด็น เก็บกาแฟร้อนหรือเครื่องดื่มเย็นได้นาน เหมาะทั้งโต๊ะทำงานและแคมป์ปิ้ง",
+        specs: [
+          "ผนังสุญญากาศ 2 ชั้น จับได้สบายมือไม่ร้อนหรือเย็นจัด",
+          "ฝา Tritan ใสกันหกกระเด็น ยกดื่มสะดวกทุกสถานการณ์",
+          "เข้าเครื่องล้างจานได้ ทนทานใช้งานได้ยาวนานหลายปี"
+        ],
+        bestFor: "คอกาแฟ สายแคมป์ปิ้ง พนักงานออฟฟิศ และเป็นของขวัญจับฉลากหรือวันเกิดยอดนิยม",
+        tags: ["แก้วเก็บความเย็น", "แก้วกาแฟ", "แคมป์ปิ้ง", "เดินทาง", "กาแฟ", "ประหยัด", "งบน้อย", "ของขวัญ"],
+        useCases: ["budget", "gift", "travel", "work", "home"]
+      },
+      {
+        id: "p21",
+        name: "Keychron T1 HE Wireless Trackball Mouse",
+        category: "เกมมิ่ง & ความบันเทิง",
+        price: 2290,
+        oldPrice: 2890,
+        rating: 4.8,
+        reviews: 194,
+        badge: "รุ่นใหม่ล่าสุด",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #e0e7ff, #f1f5f9)",
+        iconColor: "#4f46e5",
+        icon: "keyboard",
+        colors: [
+          { name: "ดำแมตต์", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0059/0630/1017/files/T1-HE-Black.jpg?v=1794541151" },
+          { name: "ขาวมินิมอล", hex: "#f8fafc", url: "https://cdn.shopify.com/s/files/1/0059/0630/1017/files/T1-HE-White-02.jpg?v=1794567819" },
+          { name: "ใสทรานส์พาเรนต์", hex: "#94a3b8", url: "https://cdn.shopify.com/s/files/1/0059/0630/1017/files/T1-HE-Transparent-02.jpg?v=1794567814" }
+        ],
+        desc: "เมาส์ไร้สายแทร็กบอลปรับองศาเพื่อสุขภาพข้อมือ เชื่อมต่อ 2.4GHz ความหน่วงต่ำ พร้อมปุ่มมาโครตั้งค่าได้ครบครัน",
+        specs: [
+          "ลดการขยับข้อมือ ป้องกันอาการปวดข้อมือเวลาเล่นเกมหรือทำงานนานๆ",
+          "เชื่อมต่อได้ 3 โหมด (2.4GHz / Bluetooth / USB-C) สลับอุปกรณ์ได้ไว",
+          "ตั้งค่า DPI และปุ่มลัดได้อิสระผ่านเว็บ Keychron Launcher"
+        ],
+        bestFor: "สายเกมมิ่ง สายตัดต่อ และคนทำงานหน้าคอมที่ต้องการเมาส์แม่นยำและถนอมข้อมือ",
+        tags: ["เมาส์", "เมาส์ไร้สาย", "เกม", "เกมมิ่ง", "คอมพิวเตอร์", "ทำงาน", "wfh", "สุขภาพ"],
+        useCases: ["gaming", "work", "health"]
+      },
+      {
+        id: "p22",
+        name: "Glorious GHS Wireless Gaming Headset",
+        category: "เกมมิ่ง & ความบันเทิง",
+        price: 2590,
+        oldPrice: 3290,
+        rating: 4.9,
+        reviews: 248,
+        badge: "ลด 21%",
+        badgeType: "sale",
+        bg: "linear-gradient(135deg, #ede9fe, #e0e7ff)",
+        iconColor: "#6d28d9",
+        icon: "headphones",
+        colors: [
+          { name: "ดำสเตลท์", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0549/2681/files/GLO-A-5PC-BLK_Web_Gallery_1_d85f27ad-9def-486c-906f-db2099777f3f.webp?v=1788879168" },
+          { name: "ขาวอาร์กติก", hex: "#f8fafc", url: "https://cdn.shopify.com/s/files/1/0549/2681/files/GLO-A-5PC-WHT_Web_Gallery_1_76f71b10-984e-4ca9-8d41-1b02d4b524ce.webp?v=1788879168" }
+        ],
+        desc: "หูฟังเกมมิ่งไร้สาย Dual-Mode เชื่อมต่อ 2.4GHz ไร้ดีเลย์พร้อม Bluetooth แยกทิศทางเสียงฝีเท้าแม่นยำ ฟองน้ำนุ่มใส่สบาย",
+        specs: [
+          "ระบบเสียงรอบทิศทางมิติสมจริง เก็บรายละเอียดครบทั้งเล่นเกมและดูหนัง",
+          "ไมโครโฟนตัดเสียงรบกวน สื่อสารกับเพื่อนร่วมทีมได้คมชัด",
+          "แบตเตอรี่ใช้งานต่อเนื่องสูงสุด 45 ชั่วโมง ชาร์จเร็วผ่าน USB-C"
+        ],
+        bestFor: "เกมเมอร์สาย FPS / MOBA สตรีมเมอร์ และคนที่ต้องการหูฟังครอบหูไร้สายคุณภาพสูง",
+        tags: ["หูฟังเกมมิ่ง", "หูฟัง", "เกม", "เกมมิ่ง", "สตรีม", "ฟังเพลง", "ไร้สาย", "ประชุม"],
+        useCases: ["gaming", "music", "work"]
+      },
+      {
+        id: "p23",
+        name: "Skullcandy SLYR Pro Wireless Headset",
+        category: "เกมมิ่ง & ความบันเทิง",
+        price: 2190,
+        oldPrice: 2790,
+        rating: 4.8,
+        reviews: 196,
+        badge: "ไมค์ AI ชัดใส",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #dbeafe, #dcfce7)",
+        iconColor: "#1d4ed8",
+        icon: "headphones",
+        colors: [
+          { name: "น้ำเงิน-ดำ (PlayStation)", hex: "#2563eb", url: "https://cdn.shopify.com/s/files/1/0635/5114/3993/files/slyr_pro_wireless_buy_box_PS_1.png?v=1714155834" },
+          { name: "เขียว-ดำ (Xbox)", hex: "#16a34a", url: "https://cdn.shopify.com/s/files/1/0635/5114/3993/files/slyr_pro_wireless_buy_box_Xbox_1Nobackground.png?v=1740077757" }
+        ],
+        desc: "หูฟังเกมมิ่งไร้สายไดรเวอร์ 50 มม. ปรับจูนเสียงเฉพาะบุคคลผ่านแอปได้ พร้อมไมค์ AI Clear Voice ตัดเสียงรบกวนรอบข้าง",
+        specs: [
+          "รองรับหลายแพลตฟอร์มทั้ง PC, PlayStation, Xbox, Nintendo Switch และมือถือ",
+          "ฟองน้ำเมมโมรีโฟมระบายความร้อน ใส่เล่นเกมได้ยาวๆ ไม่บีบศีรษะ",
+          "ไมค์ก้านถอดออกได้ พกไปฟังเพลงนอกบ้านได้สบาย"
+        ],
+        bestFor: "เกมเมอร์สายคอนโซลและ PC ที่ต้องการหูฟังเสียงกระหึ่มและไมค์คุยชัด",
+        tags: ["หูฟังเกมมิ่ง", "หูฟัง", "เกม", "เกมมิ่ง", "คอนโซล", "ฟังเพลง", "ไร้สาย"],
+        useCases: ["gaming", "music", "gift"]
+      },
+      {
+        id: "p24",
+        name: "Skullcandy Session 360 Speaker",
+        category: "เกมมิ่ง & ความบันเทิง",
+        price: 1590,
+        oldPrice: 2090,
+        rating: 4.8,
+        reviews: 284,
+        badge: "เสียง 360°",
+        badgeType: "hot",
+        bg: "linear-gradient(135deg, #ffedd5, #f1f5f9)",
+        iconColor: "#ea580c",
+        icon: "speaker",
+        colors: [
+          { name: "ดำทรูแบล็ค", hex: "#1e293b", url: "https://cdn.shopify.com/s/files/1/0635/5114/3993/files/Session360_Black_1.png?v=1782254088" },
+          { name: "เทาซีเมนต์", hex: "#94a3b8", url: "https://cdn.shopify.com/s/files/1/0635/5114/3993/files/Session360_Cement_1.png?v=1782254096" },
+          { name: "ส้มพลาสมา", hex: "#f97316", url: "https://cdn.shopify.com/s/files/1/0635/5114/3993/files/Session360_Plasma_1.png?v=1782254102" }
+        ],
+        desc: "ลำโพงบลูทูธพกพาเสียงกระหึ่มรอบทิศทาง 360° กันน้ำกันฝุ่น IPX7 ดีไซน์เท่ แบตอึดเปิดเพลงได้ต่อเนื่อง 16 ชั่วโมง",
+        specs: [
+          "เชื่อมต่อลำโพงหลายตัวพร้อมกันแบบ Multi-Link ได้ทันที",
+          "ทนทานกันน้ำตกสระ ลุยปาร์ตี้ริมทะเลหรือแคมป์ปิ้งได้เต็มที่",
+          "มาพร้อมสายคล้องพกพาสะดวก ชาร์จเร็วผ่านพอร์ต USB-C"
+        ],
+        bestFor: "สายปาร์ตี้ สายฟังเพลง สายดูหนังในห้อง และเป็นของขวัญที่ใครได้รับก็ต้องชอบ",
+        tags: ["ลำโพง", "ฟังเพลง", "ปาร์ตี้", "แคมป์ปิ้ง", "เดินทาง", "บันเทิง", "ของขวัญ", "ประหยัด", "บ้าน"],
+        useCases: ["music", "gaming", "travel", "gift", "budget", "home"]
+      }
+    ];
+
+    const CATEGORIES = [
+      "ทั้งหมด",
+      "แก็ดเจ็ต & ไอที",
+      "ทำงาน & ออฟฟิศ",
+      "สุขภาพ & ออกกำลังกาย",
+      "บ้านอัจฉริยะ",
+      "ไลฟ์สไตล์ & เดินทาง",
+      "เกมมิ่ง & ความบันเทิง"
+    ];
+
+    // Build real multi-color gallery per product (NO CSS filters — every color uses its own real official product photo!)
+    PRODUCTS.forEach((p) => {
+      p.image = p.colors[0].url;
+      p.gallery = p.colors.map((c) => ({
+        url: c.url,
+        label: `สี${c.name}`,
+        colorName: c.name,
+        hex: c.hex,
+        filter: "none"
+      }));
+    });
+
+    // ==========================================
+    // 2. INLINE SVG ILLUSTRATIONS (Zero broken images!)
+    // ==========================================
+    function getProductSvg(type, color, size = 76) {
+      const svgs = {
+        headphones: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 36v-4a20 20 0 0 1 40 0v4"/><rect x="8" y="34" width="10" height="18" rx="5" fill="${color}" fill-opacity="0.14"/><rect x="46" y="34" width="10" height="18" rx="5" fill="${color}" fill-opacity="0.14"/><path d="M26 22c3-2 9-2 12 0"/></svg>`,
+        keyboard: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="18" width="52" height="28" rx="6" fill="${color}" fill-opacity="0.12"/><path d="M14 26h4M23 26h4M32 26h4M41 26h4M48 26h2"/><path d="M14 33h4M23 33h4M32 33h4M41 33h8"/><path d="M20 40h24"/></svg>`,
+        watch: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 14l2-8h12l2 8M24 50l2 8h12l2-8"/><rect x="16" y="14" width="32" height="36" rx="9" fill="${color}" fill-opacity="0.13"/><path d="M24 33h4l3-6 4 10 3-4h3"/></svg>`,
+        air: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="32" height="44" rx="8" fill="${color}" fill-opacity="0.12"/><circle cx="32" cy="24" r="6"/><path d="M23 38h18M23 44h18"/><path d="M8 22c3-2 5-2 6 0M50 22c3-2 5-2 6 0"/></svg>`,
+        chair: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="10" width="24" height="24" rx="7" fill="${color}" fill-opacity="0.14"/><path d="M16 36h32a4 4 0 0 1 0 8H16a4 4 0 0 1 0-8Z"/><path d="M32 44v10M20 54h24M14 26v10M50 26v10"/></svg>`,
+        coffee: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="12" width="40" height="40" rx="7" fill="${color}" fill-opacity="0.1"/><path d="M12 24h40"/><path d="M24 34h16v8a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-8Z" fill="${color}" fill-opacity="0.18"/><path d="M40 36h4a3 3 0 0 1 0 6h-4"/><circle cx="22" cy="18" r="2"/><circle cx="30" cy="18" r="2"/></svg>`,
+        battery: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="10" width="28" height="44" rx="6" fill="${color}" fill-opacity="0.14"/><path d="M34 20 26 33h7l-2 11 9-14h-7l1-10Z" fill="${color}" fill-opacity="0.28"/><path d="M26 6h12"/></svg>`,
+        lamp: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="18" width="44" height="8" rx="4" fill="${color}" fill-opacity="0.2"/><path d="M24 26v10M40 26v10"/><path d="M18 40l-4 10M32 38v12M46 40l4 10" stroke-dasharray="3 4"/></svg>`,
+        monitor: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="32" rx="5" fill="${color}" fill-opacity="0.12"/><path d="M26 44l-2 10h16l-2-10"/><path d="M18 54h28"/><path d="M18 28l7-7 6 6 9-9 6 6"/></svg>`,
+        fitness: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="14" width="40" height="36" rx="8" fill="${color}" fill-opacity="0.12"/><path d="M22 28a10 10 0 0 1 20 0"/><path d="M32 28l5-5"/><path d="M22 40h20"/></svg>`,
+        bag: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 16v-3a8 8 0 0 1 16 0v3"/><rect x="14" y="16" width="36" height="38" rx="9" fill="${color}" fill-opacity="0.13"/><rect x="20" y="32" width="24" height="14" rx="4"/><path d="M28 24h8"/></svg>`,
+        speaker: `<svg width="${size}" height="${size}" viewBox="0 0 64 64" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="10" width="32" height="44" rx="12" fill="${color}" fill-opacity="0.13"/><circle cx="32" cy="24" r="5"/><circle cx="32" cy="40" r="8" fill="${color}" fill-opacity="0.16"/><circle cx="32" cy="40" r="2"/></svg>`
+      };
+      return svgs[type] || svgs.headphones;
+    }
+
+    function renderProductImage(p, imgClass = "product-photo", fallbackSize = 82, imgIdx = 0, colorIdx = null) {
+      const gallery = p.gallery || [{ url: p.image, label: "ภาพเต็มสินค้า", filter: "none" }];
+      const activeIdx = colorIdx !== null ? colorIdx : imgIdx;
+      const safeIdx = ((activeIdx % gallery.length) + gallery.length) % gallery.length;
+      const view = gallery[safeIdx];
+      const filterStyle = view.filter && view.filter !== "none" ? `style="filter:${view.filter};"` : "";
+      return `
+        <img
+          src="${view.url}"
+          alt="${escapeHtml(p.name)} - ${escapeHtml(view.label)}"
+          class="${imgClass}"
+          ${filterStyle}
+          loading="lazy"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+        />
+        <div class="img-fallback" style="display:none; background:${p.bg};">
+          ${getProductSvg(p.icon, p.iconColor, fallbackSize)}
+        </div>
+      `;
+    }
+
+    // ==========================================
+    // 3. STATE & HELPERS
+    // ==========================================
+    let state = {
+      search: "",
+      category: "ทั้งหมด",
+      priceRange: "all",
+      sortBy: "recommended",
+      cart: [],
+      selectedColor: {},
+      cardImageIdx: {},
+      modalProductId: null,
+      modalImageIdx: 0,
+      lightboxProductId: null,
+      lightboxImageIdx: 0,
+      chatOpen: false,
+      chatState: {
+        budgetMax: null,
+        useCase: null,
+        step: "idle" // idle | awaiting_budget | awaiting_usecase
+      }
+    };
+
+    const getSelectedColorIdx = (id) => state.selectedColor[id] || 0;
+    const getCardImageIdx = (id) => state.cardImageIdx[id] || 0;
+
+    const formatPrice = (num) => "฿" + num.toLocaleString("th-TH");
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    // ==========================================
+    // 4. CATALOG RENDERING & SEARCH / FILTERING
+    // ==========================================
+    function renderCategories() {
+      const bar = document.getElementById("categoryBar");
+      bar.innerHTML = CATEGORIES.map((cat) => `
+        <button
+          class="cat-pill ${state.category === cat ? "active" : ""}"
+          onclick="selectCategory('${cat}')"
+          role="tab"
+          aria-selected="${state.category === cat}"
+        >${cat}</button>
+      `).join("");
+    }
+
+    function getFilteredProducts() {
+      const q = state.search.trim().toLowerCase();
+
+      let list = PRODUCTS.filter((p) => {
+        if (state.category !== "ทั้งหมด" && p.category !== state.category) return false;
+
+        if (state.priceRange === "under1000" && p.price >= 1000) return false;
+        if (state.priceRange === "1000to3500" && (p.price < 1000 || p.price > 3500)) return false;
+        if (state.priceRange === "over3500" && p.price <= 3500) return false;
+
+        if (q) {
+          const searchable = [
+            p.name,
+            p.category,
+            p.desc,
+            p.bestFor,
+            ...p.tags,
+            String(p.price)
+          ].join(" ").toLowerCase();
+          // Support multi-word search
+          const words = q.split(/\s+/).filter(Boolean);
+          const matchAll = words.every((w) => searchable.includes(w));
+          if (!matchAll) return false;
+        }
+        return true;
+      });
+
+      if (state.sortBy === "price-asc") list.sort((a, b) => a.price - b.price);
+      else if (state.sortBy === "price-desc") list.sort((a, b) => b.price - a.price);
+      else if (state.sortBy === "rating-desc") list.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+
+      return list;
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById("productGrid");
+      const countEl = document.getElementById("resultsCount");
+      const resetBtn = document.getElementById("resetFiltersBtn");
+      const clearBtn = document.getElementById("clearSearchBtn");
+
+      clearBtn.classList.toggle("visible", state.search.length > 0);
+      const hasFilters = state.search || state.category !== "ทั้งหมด" || state.priceRange !== "all" || state.sortBy !== "recommended";
+      resetBtn.classList.toggle("visible", hasFilters);
+
+      const items = getFilteredProducts();
+      countEl.innerHTML = `พบสินค้าทั้งหมด <strong>${items.length}</strong> รายการ ${state.search ? `สำหรับคำค้น "<strong>${escapeHtml(state.search)}</strong>"` : ""}`;
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2.4rem;">🔍</div>
+            <h3>ไม่พบสินค้าที่ตรงกับเงื่อนไข</h3>
+            <p>ลองเปลี่ยนคำค้นหา ล้างตัวกรอง หรือให้ SmartBot ช่วยค้นหาสินค้าที่เหมาะกับคุณ</p>
+            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="resetAllFilters()">ล้างตัวกรองทั้งหมด</button>
+              <button class="btn btn-primary" onclick="askBotFromEmptyState()">ให้ SmartBot ช่วยแนะนำ</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map((p) => {
+        const imgIdx = getCardImageIdx(p.id);
+        const colIdx = getSelectedColorIdx(p.id);
+        const activeColor = p.colors[colIdx] || p.colors[0];
+        return `
+        <article class="product-card" id="card-${p.id}">
+          <div class="product-thumb" style="cursor:pointer;" onclick="openProductModal('${p.id}')">
+            ${p.badge ? `<span class="product-badge ${p.badgeType}">${p.badge}</span>` : ""}
+            <span class="product-rating-pill">★ ${p.rating} <span style="color:var(--text-light);font-weight:500;">(${p.reviews})</span></span>
+            <button type="button" class="thumb-nav-btn prev" onclick="event.stopPropagation(); stepCardImage('${p.id}', -1)" aria-label="รูปก่อนหน้า">‹</button>
+            <div id="card-img-wrap-${p.id}" class="product-thumb-stage">
+              ${renderProductImage(p, "product-photo", 82, imgIdx, colIdx)}
+            </div>
+            <button type="button" class="thumb-nav-btn next" onclick="event.stopPropagation(); stepCardImage('${p.id}', 1)" aria-label="รูปถัดไป">›</button>
+            <div class="thumb-dots" id="card-dots-${p.id}">
+              ${p.gallery.map((_, idx) => `<button type="button" class="thumb-dot ${idx === imgIdx ? "active" : ""}" onclick="event.stopPropagation(); setCardImage('${p.id}', ${idx})" aria-label="รูปที่ ${idx + 1}"></button>`).join("")}
+            </div>
+            <span class="thumb-photo-count" id="card-count-${p.id}">${imgIdx + 1}/${p.gallery.length}</span>
+          </div>
+          <div class="product-body">
+            <div class="product-cat">${p.category}</div>
+            <h3 class="product-title">${p.name}</h3>
+            <p class="product-desc">${p.desc}</p>
+            <div class="card-colors" id="card-colors-${p.id}">
+              ${p.colors.map((c, idx) => `
+                <button
+                  type="button"
+                  class="color-dot ${idx === colIdx ? "active" : ""}"
+                  style="background:${c.hex};"
+                  title="สี: ${c.name}"
+                  aria-label="เลือกสี ${c.name}"
+                  onclick="selectProductColor('${p.id}', ${idx})"
+                ></button>
+              `).join("")}
+              <span class="card-color-label" id="card-color-label-${p.id}">สี: ${activeColor.name}</span>
+            </div>
+            <div class="product-tags">
+              ${p.tags.slice(0, 3).map((t) => `<span class="tag-chip">#${t}</span>`).join("")}
+            </div>
+            <div class="product-footer">
+              <div class="price-block">
+                ${p.oldPrice ? `<span class="price-old">${formatPrice(p.oldPrice)}</span>` : ""}
+                <span class="price-current">${formatPrice(p.price)}</span>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-outline btn-sm" onclick="openProductModal('${p.id}')">รายละเอียด</button>
+                <button class="btn btn-primary btn-sm" onclick="addToCart('${p.id}')">+ ตะกร้า</button>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+      }).join("");
+    }
+
+    function updateCardVisuals(id) {
+      const p = PRODUCTS.find((item) => item.id === id);
+      if (!p) return;
+      const imgIdx = getCardImageIdx(id);
+      const colIdx = getSelectedColorIdx(id);
+
+      const wrap = document.getElementById(`card-img-wrap-${id}`);
+      if (wrap) wrap.innerHTML = renderProductImage(p, "product-photo", 82, imgIdx, colIdx);
+
+      const dots = document.getElementById(`card-dots-${id}`);
+      if (dots) {
+        dots.innerHTML = p.gallery.map((_, idx) => `<button type="button" class="thumb-dot ${idx === imgIdx ? "active" : ""}" onclick="event.stopPropagation(); setCardImage('${p.id}', ${idx})" aria-label="รูปที่ ${idx + 1}"></button>`).join("");
+      }
+
+      const countEl = document.getElementById(`card-count-${id}`);
+      if (countEl) countEl.textContent = `${imgIdx + 1}/${p.gallery.length}`;
+
+      const colorsEl = document.getElementById(`card-colors-${id}`);
+      if (colorsEl) {
+        const activeColor = p.colors[colIdx] || p.colors[0];
+        colorsEl.innerHTML = p.colors.map((c, idx) => `
+          <button
+            type="button"
+            class="color-dot ${idx === colIdx ? "active" : ""}"
+            style="background:${c.hex};"
+            title="สี: ${c.name}"
+            aria-label="เลือกสี ${c.name}"
+            onclick="selectProductColor('${p.id}', ${idx})"
+          ></button>
+        `).join("") + `<span class="card-color-label" id="card-color-label-${p.id}">สี: ${activeColor.name}</span>`;
+      }
+    }
+
+    function stepCardImage(id, delta) {
+      const p = PRODUCTS.find((item) => item.id === id);
+      if (!p) return;
+      const len = p.gallery.length;
+      const nextIdx = (getSelectedColorIdx(id) + delta + len) % len;
+      selectProductColor(id, nextIdx);
+    }
+
+    function setCardImage(id, idx) {
+      selectProductColor(id, idx);
+    }
+
+    function selectProductColor(id, colorIdx) {
+      const p = PRODUCTS.find((item) => item.id === id);
+      if (!p) return;
+      const safeIdx = ((colorIdx % p.colors.length) + p.colors.length) % p.colors.length;
+      state.selectedColor[id] = safeIdx;
+      state.cardImageIdx[id] = safeIdx;
+      if (state.modalProductId === id) {
+        state.modalImageIdx = safeIdx;
+      }
+      updateCardVisuals(id);
+      if (state.modalProductId === id) {
+        renderModalGallery();
+        renderModalColors();
+      }
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function clearSearch() {
+      state.search = "";
+      document.getElementById("searchInput").value = "";
+      renderProducts();
+    }
+
+    function resetAllFilters() {
+      state.search = "";
+      state.category = "ทั้งหมด";
+      state.priceRange = "all";
+      state.sortBy = "recommended";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("priceFilter").value = "all";
+      document.getElementById("sortSelect").value = "recommended";
+      renderCategories();
+      renderProducts();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    // ==========================================
+    // 5. PRODUCT DETAIL MODAL & CART
+    // ==========================================
+    function openProductModal(id) {
+      const p = PRODUCTS.find((item) => item.id === id);
+      if (!p) return;
+
+      state.modalProductId = id;
+      state.modalImageIdx = getCardImageIdx(id);
+
+      const modalHero = document.getElementById("modalHero");
+      modalHero.style.background = "#f8fafc";
+      modalHero.onclick = () => openImageLightbox(id, state.modalImageIdx);
+      document.getElementById("modalZoomBtn").onclick = (e) => {
+        e.stopPropagation();
+        openImageLightbox(id, state.modalImageIdx);
+      };
+
+      renderModalGallery();
+      renderModalColors();
+
+      document.getElementById("modalCategory").textContent = p.category;
+      document.getElementById("modalTitle").textContent = p.name;
+      document.getElementById("modalPrice").textContent = formatPrice(p.price);
+      document.getElementById("modalOldPrice").textContent = p.oldPrice ? formatPrice(p.oldPrice) : "";
+      document.getElementById("modalRating").textContent = `★ ${p.rating} (${p.reviews} รีวิว)`;
+      document.getElementById("modalDesc").textContent = p.desc;
+      document.getElementById("modalSpecs").innerHTML = p.specs.map((s) => `<li>✓ ${s}</li>`).join("");
+      document.getElementById("modalBestFor").innerHTML = `<strong>🎯 เหมาะสำหรับ:</strong> ${p.bestFor}`;
+
+      document.getElementById("modalAddCartBtn").onclick = () => {
+        addToCart(p.id);
+        closeProductModal();
+      };
+      document.getElementById("modalAskBotBtn").onclick = () => {
+        closeProductModal();
+        askBotFromHero(`ขอข้อมูลและเทียบความคุ้มค่าของ ${p.name} หน่อย`);
+      };
+
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("productModal").classList.add("open");
+    }
+
+    function renderModalGallery() {
+      const p = PRODUCTS.find((item) => item.id === state.modalProductId);
+      if (!p) return;
+      const imgIdx = getSelectedColorIdx(p.id);
+      state.modalImageIdx = imgIdx;
+      const currentImg = p.gallery[imgIdx] || p.gallery[0];
+
+      document.getElementById("modalSvg").innerHTML = renderProductImage(p, "product-photo", 108, imgIdx, imgIdx);
+      document.getElementById("modalImgCaption").textContent = `${imgIdx + 1}/${p.gallery.length} • ${currentImg.label}`;
+
+      document.getElementById("modalThumbs").innerHTML = p.gallery.map((g, idx) => {
+        const st = g.filter && g.filter !== "none" ? `style="filter:${g.filter};"` : "";
+        return `
+        <button
+          type="button"
+          class="modal-thumb-item ${idx === imgIdx ? "active" : ""}"
+          onclick="setModalImage(${idx})"
+          title="${g.label}"
+        >
+          <img src="${g.url}" alt="${escapeHtml(p.name)} - ${g.label}" ${st} loading="lazy" />
+          <span class="modal-thumb-label">
+            <span style="width:8px; height:8px; border-radius:50%; background:${g.hex}; border:1px solid rgba(15,23,42,0.22); flex-shrink:0;"></span>
+            <span>${g.colorName}</span>
+          </span>
+        </button>
+      `;
+      }).join("");
+    }
+
+    function renderModalColors() {
+      const p = PRODUCTS.find((item) => item.id === state.modalProductId);
+      if (!p) return;
+      const colIdx = getSelectedColorIdx(p.id);
+      const activeColor = p.colors[colIdx] || p.colors[0];
+
+      document.getElementById("modalSelectedColorName").textContent = activeColor.name;
+      document.getElementById("modalColorOptions").innerHTML = p.colors.map((c, idx) => `
+        <button
+          type="button"
+          class="color-pill-btn ${idx === colIdx ? "active" : ""}"
+          onclick="selectProductColor('${p.id}', ${idx})"
+        >
+          <span class="color-pill-dot" style="background:${c.hex};"></span>
+          <span>${c.name}</span>
+        </button>
+      `).join("");
+    }
+
+    function setModalImage(idx) {
+      if (state.modalProductId) {
+        selectProductColor(state.modalProductId, idx);
+      }
+    }
+
+    function stepModalImage(delta) {
+      const p = PRODUCTS.find((item) => item.id === state.modalProductId);
+      if (!p) return;
+      const len = p.gallery.length;
+      selectProductColor(p.id, (getSelectedColorIdx(p.id) + delta + len) % len);
+    }
+
+    function openImageLightbox(productId, imgIdx = 0) {
+      const p = PRODUCTS.find((item) => item.id === productId);
+      if (!p) return;
+      state.lightboxProductId = productId;
+      state.lightboxImageIdx = imgIdx;
+      document.querySelectorAll(".lightbox-nav-btn").forEach((b) => (b.style.display = "grid"));
+      renderLightboxContent();
+      document.getElementById("imageLightbox").classList.add("open");
+    }
+
+    function openAdminPhotoLightbox() {
+      state.lightboxProductId = null;
+      document.querySelectorAll(".lightbox-nav-btn").forEach((b) => (b.style.display = "none"));
+      const img = document.getElementById("lightboxImg");
+      const cap = document.getElementById("lightboxCaption");
+      img.src = "../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg";
+      img.alt = "กฤษณะ จันทร์ทอง (Admin)";
+      img.style.filter = "none";
+      img.style.transform = "none";
+      cap.textContent = "Admin: กฤษณะ จันทร์ทอง (684234015@parichat.skru.ac.th)";
+      document.getElementById("imageLightbox").classList.add("open");
+    }
+
+    function renderLightboxContent() {
+      const p = PRODUCTS.find((item) => item.id === state.lightboxProductId);
+      if (!p) return;
+      const idx = state.lightboxImageIdx;
+      const item = p.gallery[idx] || p.gallery[0];
+
+      const img = document.getElementById("lightboxImg");
+      const cap = document.getElementById("lightboxCaption");
+      img.src = item.url;
+      img.alt = `${p.name} - ${item.label}`;
+      img.style.filter = item.filter && item.filter !== "none" ? item.filter : "none";
+      img.style.transform = "none";
+      cap.textContent = `${p.name} (${item.label}) — รูปที่ ${idx + 1}/${p.gallery.length}`;
+    }
+
+    function stepLightboxImage(delta) {
+      const p = PRODUCTS.find((item) => item.id === state.lightboxProductId);
+      if (!p) return;
+      const len = p.gallery.length;
+      state.lightboxImageIdx = (state.lightboxImageIdx + delta + len) % len;
+      selectProductColor(p.id, state.lightboxImageIdx);
+      renderLightboxContent();
+    }
+
+    function closeImageLightbox() {
+      document.getElementById("imageLightbox").classList.remove("open");
+    }
+
+    function closeProductModal() {
+      state.modalProductId = null;
+      document.getElementById("productModal").classList.remove("open");
+      if (!document.getElementById("cartDrawer").classList.contains("open")) {
+        document.getElementById("overlay").classList.remove("open");
+      }
+    }
+
+    function addToCart(id) {
+      const p = PRODUCTS.find((item) => item.id === id);
+      if (!p) return;
+      const colIdx = getSelectedColorIdx(id);
+      const color = p.colors[colIdx] || p.colors[0];
+      const cartKey = `${p.id}__${color.name}`;
+      const existing = state.cart.find((c) => c.key === cartKey);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ key: cartKey, id: p.id, colorName: color.name, colorHex: color.hex, colorIdx: colIdx, qty: 1 });
+      updateCartUI();
+      showToast(`เพิ่ม "${p.name} (${color.name})" ลงตะกร้าแล้ว`);
+    }
+
+    function changeCartQty(cartKey, delta) {
+      const idx = state.cart.findIndex((c) => c.key === cartKey);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalQty = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const countBadge = document.getElementById("cartCount");
+      countBadge.textContent = totalQty;
+      countBadge.style.display = totalQty > 0 ? "grid" : "none";
+
+      const itemsEl = document.getElementById("cartItems");
+      const totalEl = document.getElementById("cartTotal");
+
+      if (state.cart.length === 0) {
+        itemsEl.innerHTML = `
+          <div style="text-align:center; padding:48px 16px; color:var(--text-muted);">
+            <div style="font-size:2.2rem; margin-bottom:8px;">🛒</div>
+            <p>ยังไม่มีสินค้าในตะกร้า</p>
+            <p style="font-size:0.84rem; margin-top:4px;">เลือกดูสินค้าหรือถาม SmartBot เพื่อให้ช่วยเลือกได้เลย</p>
+          </div>
+        `;
+        totalEl.textContent = "฿0";
+        return;
+      }
+
+      let total = 0;
+      itemsEl.innerHTML = state.cart.map((entry) => {
+        const p = PRODUCTS.find((item) => item.id === entry.id);
+        total += p.price * entry.qty;
+        return `
+          <div class="cart-item">
+            <div class="chat-rec-thumb" style="background:#f8fafc;">
+              ${renderProductImage(p, "", 34, 0, entry.colorIdx || 0)}
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:700; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${p.name}</div>
+              <div style="display:flex; align-items:center; gap:5px; font-size:0.75rem; color:var(--text-muted); margin:2px 0;">
+                <span style="width:10px; height:10px; border-radius:50%; background:${entry.colorHex}; border:1px solid rgba(15,23,42,0.2); display:inline-block;"></span>
+                <span>สี: ${entry.colorName}</span>
+              </div>
+              <div style="color:var(--primary); font-weight:700; font-size:0.86rem;">${formatPrice(p.price)}</div>
+            </div>
+            <div class="qty-control">
+              <button onclick="changeCartQty('${escapeHtml(entry.key)}', -1)" aria-label="ลดจำนวน">−</button>
+              <span>${entry.qty}</span>
+              <button onclick="changeCartQty('${escapeHtml(entry.key)}', 1)" aria-label="เพิ่มจำนวน">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      totalEl.textContent = formatPrice(total);
+    }
+
+    function openAdminModal() {
+      document.getElementById("productModal").classList.remove("open");
+      document.getElementById("cartDrawer").classList.remove("open");
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("adminModal").classList.add("open");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.remove("open");
+      if (
+        !document.getElementById("cartDrawer").classList.contains("open") &&
+        !document.getElementById("productModal").classList.contains("open")
+      ) {
+        document.getElementById("overlay").classList.remove("open");
+      }
+    }
+
+    function copyAdminEmail() {
+      const email = "684234015@parichat.skru.ac.th";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => {
+          showToast("คัดลอกอีเมล Admin เรียบร้อยแล้ว");
+        }).catch(() => {
+          showToast("อีเมล Admin: " + email);
+        });
+      } else {
+        showToast("อีเมล Admin: " + email);
+      }
+    }
+
+    function toggleCart(force) {
+      const drawer = document.getElementById("cartDrawer");
+      const open = typeof force === "boolean" ? force : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+      document.getElementById("overlay").classList.toggle("open", open);
+      if (open) {
+        closeProductModal();
+        document.getElementById("adminModal").classList.remove("open");
+      }
+    }
+
+    // ==========================================
+    // 5B. GOOGLE LOGIN & SESSION MANAGEMENT
+    // ==========================================
+    // หากนำขึ้นเว็บเซิร์ฟเวอร์ (http://localhost หรือ https://) สามารถใส่ Google OAuth Client ID จริงได้ที่นี่
+    const GOOGLE_CLIENT_ID = "";
+    const AUTH_STORAGE_KEY = "smart_shopping_user_v1";
+    const USERS_DB_KEY = "smart_shopping_users_db_v1";
+    const ORDER_STORAGE_KEY = "smart_shopping_orders_v1";
+
+    function loadUsersDB() {
+      try {
+        return JSON.parse(localStorage.getItem(USERS_DB_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsersDB(users) {
+      try {
+        localStorage.setItem(USERS_DB_KEY, JSON.stringify(users));
+      } catch {}
+    }
+
+    function setAuthAlert(message = "", type = "") {
+      const el = document.getElementById("authAlert");
+      if (!el) return;
+      el.textContent = message;
+      el.className = type ? `auth-alert ${type}` : "auth-alert";
+    }
+
+    function switchAuthTab(tab = "login") {
+      setAuthAlert();
+      const isReg = tab === "register";
+      document.getElementById("tabLoginBtn").classList.toggle("active", !isReg);
+      document.getElementById("tabRegisterBtn").classList.toggle("active", isReg);
+      document.getElementById("loginFormPanel").style.display = isReg ? "none" : "block";
+      document.getElementById("registerFormPanel").style.display = isReg ? "block" : "none";
+      document.getElementById("loginHeading").textContent = isReg ? "สมัครสมาชิกใหม่" : "เข้าสู่ระบบ";
+    }
+
+    function loadAuthUser() {
+      try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveAuthUser(user) {
+      state.user = user;
+      try {
+        if (user) localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(user));
+        else localStorage.removeItem(AUTH_STORAGE_KEY);
+      } catch {}
+      renderAuthUI();
+    }
+
+    function renderAuthUI() {
+      const slot = document.getElementById("navAuthSlot");
+      if (!slot) return;
+      if (state.user) {
+        const initial = (state.user.name || "U").trim().charAt(0).toUpperCase();
+        const avatarHtml = state.user.avatar
+          ? `<img src="${state.user.avatar}" alt="${escapeHtml(state.user.name)}" />`
+          : initial;
+        slot.innerHTML = `
+          <button type="button" class="user-nav-pill" onclick="openAccountModal()" title="บัญชีผู้ใช้">
+            <span class="user-nav-avatar">${avatarHtml}</span>
+            <span class="btn-text-hide" style="max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(state.user.name)}</span>
+          </button>
+        `;
+      } else {
+        slot.innerHTML = `
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-outline" onclick="openLoginScreen('register')" style="padding:9px 12px;">
+              <span class="btn-text-hide">สมัครสมาชิก</span>
+            </button>
+            <button type="button" class="btn btn-primary" onclick="openLoginScreen('login')" style="padding:9px 14px;">
+              <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true" style="background:#fff; border-radius:50%; padding:2px;">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <span class="btn-text-hide">เข้าสู่ระบบ</span>
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function openLoginScreen(tab = "login") {
+      closeModalsAndCart();
+      showLoginMainView();
+      switchAuthTab(tab);
+      document.getElementById("loginScreen").classList.add("open");
+    }
+
+    function closeLoginScreen() {
+      document.getElementById("loginScreen").classList.remove("open");
+    }
+
+    function showLoginMainView() {
+      document.getElementById("loginMainView").style.display = "block";
+      document.getElementById("googleChooserView").classList.remove("active");
+    }
+
+    function startGoogleLogin() {
+      // Use live Google Identity Services if real Client ID is set on http(s)
+      if (GOOGLE_CLIENT_ID && location.protocol.startsWith("http") && window.google && google.accounts && google.accounts.id) {
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (resp) => {
+            try {
+              const payload = JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+              completeGoogleLogin({
+                name: payload.name || payload.email,
+                email: payload.email,
+                avatar: payload.picture || "",
+                role: "Member"
+              });
+            } catch {
+              showToast("ไม่สามารถอ่านข้อมูลจาก Google ได้");
+            }
+          }
+        });
+        google.accounts.id.prompt();
+        return;
+      }
+      // Interactive Google Account Chooser for immediate local usage
+      document.getElementById("loginMainView").style.display = "none";
+      document.getElementById("googleChooserView").classList.add("active");
+    }
+
+    function completeGoogleLogin({ name, email, phone = "", avatar = "", role = "Member", provider = "Google", createdAt = "" }) {
+      saveAuthUser({
+        name,
+        email,
+        phone,
+        avatar,
+        role,
+        provider,
+        createdAt: createdAt || new Date().toLocaleDateString("th-TH"),
+        loggedInAt: new Date().toLocaleString("th-TH")
+      });
+      setAuthAlert();
+      closeLoginScreen();
+      resetChat();
+      const label = provider === "Google" ? "ด้วย Google" : "";
+      showToast(`เข้าสู่ระบบ${label}สำเร็จ! ยินดีต้อนรับคุณ ${name}`);
+    }
+
+    function handleCustomGoogleLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("customGoogleName").value.trim();
+      const email = document.getElementById("customGoogleEmail").value.trim();
+      if (!name || !email) return;
+      document.getElementById("customGoogleName").value = "";
+      document.getElementById("customGoogleEmail").value = "";
+      completeGoogleLogin({ name, email, avatar: "", role: "Member", provider: "Google" });
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("regConfirm").value;
+
+      if (!name || !email) {
+        setAuthAlert("กรุณากรอกชื่อ-นามสกุลและอีเมลให้ครบถ้วน", "error");
+        return;
+      }
+      if (password.length < 6) {
+        setAuthAlert("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร", "error");
+        return;
+      }
+      if (password !== confirm) {
+        setAuthAlert("รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน", "error");
+        return;
+      }
+
+      const users = loadUsersDB();
+      if (users.some((u) => u.email.toLowerCase() === email)) {
+        setAuthAlert("อีเมลนี้ถูกสมัครสมาชิกแล้ว กรุณาสลับไปหน้าเข้าสู่ระบบ", "error");
+        return;
+      }
+
+      const newUser = {
+        name,
+        email,
+        phone,
+        password,
+        role: "Member",
+        provider: "Member",
+        createdAt: new Date().toLocaleDateString("th-TH")
+      };
+      users.push(newUser);
+      saveUsersDB(users);
+
+      document.getElementById("regName").value = "";
+      document.getElementById("regEmail").value = "";
+      document.getElementById("regPhone").value = "";
+      document.getElementById("regPassword").value = "";
+      document.getElementById("regConfirm").value = "";
+
+      saveAuthUser({
+        name: newUser.name,
+        email: newUser.email,
+        phone: newUser.phone,
+        avatar: "",
+        role: newUser.role,
+        provider: "Member",
+        createdAt: newUser.createdAt,
+        loggedInAt: new Date().toLocaleString("th-TH")
+      });
+      setAuthAlert();
+      closeLoginScreen();
+      resetChat();
+      showToast(`สมัครสมาชิกสำเร็จ! ยินดีต้อนรับคุณ ${newUser.name}`);
+    }
+
+    function handleEmailLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      if (!email || !password) return;
+
+      const users = loadUsersDB();
+      const matched = users.find((u) => u.email.toLowerCase() === email);
+      if (!matched) {
+        setAuthAlert("ไม่พบบัญชีอีเมลนี้ในระบบ กรุณากดแท็บ 'สมัครสมาชิก' ก่อนครับ", "error");
+        return;
+      }
+      if (matched.password !== password) {
+        setAuthAlert("รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง", "error");
+        return;
+      }
+
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("loginPassword").value = "";
+      completeGoogleLogin({
+        name: matched.name,
+        email: matched.email,
+        phone: matched.phone || "",
+        avatar: "",
+        role: matched.role || "Member",
+        provider: "Member",
+        createdAt: matched.createdAt || ""
+      });
+    }
+
+    function continueAsGuest() {
+      closeLoginScreen();
+      showToast("กำลังเข้าชมสินค้าในโหมดผู้เยี่ยมชม (Guest)");
+    }
+
+    function openAccountModal() {
+      if (!state.user) {
+        openLoginScreen();
+        return;
+      }
+      closeModalsAndCart();
+      const avatarEl = document.getElementById("accountAvatar");
+      const initial = (state.user.name || "U").trim().charAt(0).toUpperCase();
+      avatarEl.innerHTML = state.user.avatar
+        ? `<img src="${state.user.avatar}" alt="${escapeHtml(state.user.name)}" />`
+        : initial;
+      document.getElementById("accountModalTitle").textContent = state.user.name;
+      document.getElementById("accountModalEmail").textContent = state.user.email;
+      document.getElementById("accountProviderBadge").textContent =
+        state.user.provider === "Google" ? "✓ ยืนยันตัวตนด้วย Google Login" : "✓ สมาชิก Smart Shopping";
+
+      let orders = [];
+      try { orders = JSON.parse(localStorage.getItem(ORDER_STORAGE_KEY) || "[]"); } catch {}
+      const userOrders = orders.filter((o) => o.email === state.user.email);
+      const phoneLine = state.user.phone ? `<div style="margin-bottom:6px;">📞 เบอร์โทร: <strong>${escapeHtml(state.user.phone)}</strong></div>` : "";
+      const orderLine = userOrders.length > 0
+        ? `<strong>📦 ประวัติการสั่งซื้อของคุณ (${userOrders.length} รายการ)</strong><br/>ล่าสุด: ${userOrders[0].itemsCount} ชิ้น • ยอดรวม <strong>${formatPrice(userOrders[0].total)}</strong> (${userOrders[0].date})`
+        : `<strong>👋 ยินดีต้อนรับสู่ Smart Shopping</strong><br/>ยังไม่มีประวัติการสั่งซื้อ เลือกสินค้าที่ถูกใจหรือปรึกษา SmartBot ได้เลยครับ`;
+      document.getElementById("accountOrdersSummary").innerHTML = phoneLine + orderLine;
+
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("accountModal").classList.add("open");
+    }
+
+    function closeAccountModal() {
+      document.getElementById("accountModal").classList.remove("open");
+      if (
+        !document.getElementById("cartDrawer").classList.contains("open") &&
+        !document.getElementById("productModal").classList.contains("open") &&
+        !document.getElementById("adminModal").classList.contains("open")
+      ) {
+        document.getElementById("overlay").classList.remove("open");
+      }
+    }
+
+    function logoutUser() {
+      saveAuthUser(null);
+      closeAccountModal();
+      resetChat();
+      openLoginScreen();
+      showToast("ออกจากระบบเรียบร้อยแล้ว");
+    }
+
+    function closeModalsAndCart() {
+      document.getElementById("productModal").classList.remove("open");
+      document.getElementById("adminModal").classList.remove("open");
+      document.getElementById("accountModal").classList.remove("open");
+      document.getElementById("cartDrawer").classList.remove("open");
+      document.getElementById("overlay").classList.remove("open");
+    }
+
+    function checkoutCart() {
+      if (state.cart.length === 0) {
+        showToast("กรุณาเลือกสินค้าใส่ตะกร้าก่อน");
+        return;
+      }
+      if (!state.user) {
+        toggleCart(false);
+        openLoginScreen();
+        showToast("กรุณาเข้าสู่ระบบด้วย Google ก่อนดำเนินการสั่งซื้อ");
+        return;
+      }
+      const itemsCount = state.cart.reduce((s, e) => s + e.qty, 0);
+      const total = state.cart.reduce((sum, entry) => {
+        const p = PRODUCTS.find((i) => i.id === entry.id);
+        return sum + p.price * entry.qty;
+      }, 0);
+      try {
+        const orders = JSON.parse(localStorage.getItem(ORDER_STORAGE_KEY) || "[]");
+        orders.unshift({ email: state.user.email, itemsCount, total, date: new Date().toLocaleString("th-TH") });
+        localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(orders.slice(0, 20)));
+      } catch {}
+      state.cart = [];
+      updateCartUI();
+      toggleCart(false);
+      showToast(`สั่งซื้อสำเร็จในนามคุณ ${state.user.name}! ยอดชำระ ${formatPrice(total)}`);
+    }
+
+    function focusProductCard(id) {
+      resetAllFilters();
+      if (window.innerWidth < 768) toggleChat(false);
+      const card = document.getElementById(`card-${id}`);
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.add("highlight-pulse");
+        setTimeout(() => card.classList.remove("highlight-pulse"), 2200);
+      }
+    }
+
+    // ==========================================
+    // 6. SMART SHOPPING CHATBOT ENGINE
+    // ==========================================
+    const DEFAULT_QUICK_REPLIES = [
+      "ช่วยเลือกสินค้าทีละขั้นตอน",
+      "งบไม่เกิน 1,500 บาท",
+      "อุปกรณ์ทำงาน WFH",
+      "สายสุขภาพ/ออกกำลังกาย",
+      "หาของขวัญให้เพื่อน",
+      "สินค้าคะแนนรีวิวสูงสุด"
+    ];
+
+    function toggleChat(force) {
+      const panel = document.getElementById("chatbotPanel");
+      state.chatOpen = typeof force === "boolean" ? force : !state.chatOpen;
+      panel.classList.toggle("open", state.chatOpen);
+      if (state.chatOpen) {
+        setTimeout(() => document.getElementById("chatInput").focus(), 200);
+      }
+    }
+
+    function askBotFromHero(query) {
+      toggleChat(true);
+      sendUserMessage(query);
+    }
+
+    function askBotFromEmptyState() {
+      const q = state.search.trim() || "ช่วยแนะนำสินค้าให้หน่อย";
+      askBotFromHero(q);
+    }
+
+    function setQuickReplies(replies) {
+      const el = document.getElementById("chatQuickReplies");
+      el.innerHTML = replies.map((text) => `
+        <button type="button" class="quick-chip" onclick="sendUserMessage('${escapeHtml(text)}')">${text}</button>
+      `).join("");
+    }
+
+    function appendMessage(sender, text, recommendations = []) {
+      const container = document.getElementById("chatMessages");
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `msg ${sender}`;
+
+      let html = `<div class="msg-bubble">${escapeHtml(text)}</div>`;
+
+      if (recommendations.length > 0) {
+        html += `<div class="chat-rec-list">` + recommendations.map(({ product: p, reason }) => `
+          <div class="chat-rec-card">
+            <div class="chat-rec-thumb" style="background:${p.bg};">
+              ${renderProductImage(p, "", 34)}
+            </div>
+            <div class="chat-rec-info">
+              <div class="chat-rec-name">${p.name}</div>
+              <div class="chat-rec-reason">✨ ${reason}</div>
+              <div class="chat-rec-bottom">
+                <span class="chat-rec-price">${formatPrice(p.price)}</span>
+                <div class="chat-rec-btns">
+                  <button class="mini-btn" onclick="openProductModal('${p.id}')">ดูข้อมูล</button>
+                  <button class="mini-btn primary" onclick="addToCart('${p.id}')">+ ตะกร้า</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join("") + `</div>`;
+      }
+
+      msgDiv.innerHTML = html;
+      container.appendChild(msgDiv);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function showTyping() {
+      const container = document.getElementById("chatMessages");
+      const el = document.createElement("div");
+      el.id = "typingIndicator";
+      el.className = "msg bot";
+      el.innerHTML = `<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+      container.appendChild(el);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function hideTyping() {
+      const el = document.getElementById("typingIndicator");
+      if (el) el.remove();
+    }
+
+    function resetChat() {
+      state.chatState = { budgetMax: null, useCase: null, step: "idle" };
+      document.getElementById("chatMessages").innerHTML = "";
+      const greetingName = state.user ? `คุณ ${state.user.name}` : "ครับ";
+      appendMessage(
+        "bot",
+        `สวัสดี${greetingName}! ผมคือ SmartBot ผู้ช่วยแนะนำสินค้าอัจฉริยะ 🤖\nบอกงบประมาณ การใช้งาน หรือสินค้าที่กำลังมองหาได้เลย เช่น "งบ 2,000 อยากได้อุปกรณ์ทำงาน" หรือกดปุ่มลัดด้านล่างครับ`
+      );
+      setQuickReplies(DEFAULT_QUICK_REPLIES);
+    }
+
+    function handleChatSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      sendUserMessage(text);
+    }
+
+    function sendUserMessage(text) {
+      appendMessage("user", text);
+      showTyping();
+      setTimeout(() => {
+        hideTyping();
+        const response = generateBotResponse(text);
+        appendMessage("bot", response.text, response.recs || []);
+        setQuickReplies(response.quickReplies || DEFAULT_QUICK_REPLIES);
+      }, 480);
+    }
+
+    // Parse Thai & English intent + budget from user text
+    function parseIntent(rawText) {
+      const text = rawText.toLowerCase().replace(/,/g, "");
+
+      // Extract budget numbers
+      let budgetMax = null;
+      let budgetMin = null;
+
+      const rangeMatch = text.match(/(\d{3,6})\s*[-–ถึง]\s*(\d{3,6})/);
+      if (rangeMatch) {
+        budgetMin = parseInt(rangeMatch[1], 10);
+        budgetMax = parseInt(rangeMatch[2], 10);
+      } else {
+        const numMatch = text.match(/(?:งบ|ไม่เกิน|ต่ำกว่า|ประมาณ|ราคา|ราวๆ?)?\s*(\d{3,6})\s*(?:บาท|บ\.?)?/);
+        if (numMatch) {
+          const val = parseInt(numMatch[1], 10);
+          if (val >= 500 && val <= 100000) budgetMax = val;
+        }
+      }
+
+      if (/งบน้อย|ประหยัด|ราคาถูก|ไม่แพง/.test(text) && !budgetMax) {
+        budgetMax = 2500;
+      }
+      if (/พรีเมียม|งบไม่จำกัด|จัดเต็ม|ตัวท็อป|แพง/.test(text) && !budgetMin) {
+        budgetMin = 4000;
+      }
+
+      const useCaseMap = [
+        { key: "work", label: "ทำงาน / Work from Home", regex: /ทำงาน|wfh|ออฟฟิศ|เขียนโค้ด|โปรแกรม|ประชุม|โต๊ะคอม|กราฟิก|ปวดหลัง|คีย์บอร์ด|เก้าอี้|จอ/ },
+        { key: "gaming", label: "เกมมิ่ง / ความบันเทิง", regex: /เกม|เกมมิ่ง|เมาส์|จอย|สตรีม|โปรเจคเตอร์|ดูหนัง|ซีรีส์|บันเทิง/ },
+        { key: "fitness", label: "ออกกำลังกาย / สุขภาพ", regex: /ออกกำลัง|สุขภาพ|วิ่ง|โยคะ|ลดน้ำหนัก|ฟิตเนส|นอน|ภูมิแพ้|นาฬิกา|ฝุ่น|pm2\.5|รองเท้า|ดัมเบล/ },
+        { key: "home", label: "ใช้ในบ้าน / คอนโด", regex: /บ้าน|คอนโด|ห้อง|กาแฟ|เครื่องฟอก|ฟอกอากาศ|สมาร์ทโฮม|ดูดฝุ่น|อโรมา|หอม/ },
+        { key: "travel", label: "เดินทาง / พกพา", regex: /เดินทาง|เที่ยว|พกพา|แคมป์|เครื่องบิน|กระเป๋า|เป้|พาวเวอร์แบงค์|แบต|กล้อง|ล้อลาก/ },
+        { key: "music", label: "ฟังเพลง / ความบันเทิง", regex: /ฟังเพลง|เพลง|เสียง|เบส|หูฟัง|ลำโพง|ตัดเสียง/ },
+        { key: "gift", label: "ซื้อเป็นของขวัญ", regex: /ของขวัญ|ให้แฟน|ให้เพื่อน|วันเกิด|เซอร์ไพรส์|ฝาก|แก้ว/ },
+        { key: "study", label: "เรียน / อ่านหนังสือ", regex: /เรียน|นักศึกษา|นักเรียน|อ่านหนังสือ|มหาลัย|แท็บเล็ต|ไอแพด|จดโน้ต/ }
+      ];
+
+      const detectedUseCases = useCaseMap.filter((u) => u.regex.test(text));
+      const askTopRated = /ขายดี|ยอดนิยม|คะแนนสูง|รีวิวดี|แนะนำหน่อย|ตัวไหนดี|ฮิต/.test(text);
+
+      // Direct product mention check
+      const directProduct = PRODUCTS.find((p) =>
+        text.includes(p.name.toLowerCase()) ||
+        p.name.toLowerCase().split(" ").some((w) => w.length >= 5 && text.includes(w))
+      );
+
+      return { budgetMin, budgetMax, detectedUseCases, askTopRated, directProduct, text };
+    }
+
+    function generateBotResponse(rawText) {
+      const intent = parseIntent(rawText);
+
+      // 1. Guided step-by-step quiz trigger
+      if (/ทีละขั้นตอน|ทำแบบสอบถาม|เริ่มใหม่|ไม่รู้จะซื้ออะไร/.test(intent.text)) {
+        state.chatState = { budgetMax: null, useCase: null, step: "awaiting_usecase" };
+        return {
+          text: "ได้เลยครับ! มาช่วยกันเลือกใน 2 ขั้นตอนง่ายๆ 😊\nขั้นที่ 1: คุณกำลังมองหาสินค้าเพื่อใช้งานด้านไหนเป็นหลักครับ?",
+          quickReplies: ["ทำงาน / WFH", "เกมมิ่ง / ดูหนัง", "สุขภาพ / ออกกำลังกาย", "ใช้ในบ้าน / คอนโด", "เดินทาง / พกพา", "ซื้อเป็นของขวัญ"]
+        };
+      }
+
+      // 2. Direct product inquiry
+      if (intent.directProduct && /ข้อมูล|เทียบ|คุ้ม|ดีไหม|เหมาะ/.test(intent.text)) {
+        const p = intent.directProduct;
+        const alternatives = PRODUCTS
+          .filter((item) => item.id !== p.id && item.category === p.category)
+          .slice(0, 1);
+
+        const recs = [{ product: p, reason: `เหมาะสำหรับ: ${p.bestFor}` }];
+        if (alternatives[0]) {
+          recs.push({ product: alternatives[0], reason: `ตัวเลือกเทียบเคียงในหมวด ${p.category}` });
+        }
+
+        return {
+          text: `รุ่น ${p.name} (${formatPrice(p.price)}) ได้คะแนนรีวิวสูงถึง ★${p.rating} ครับ\nจุดเด่นคือ ${p.specs[0]} และเหมาะมากสำหรับ${p.bestFor}`,
+          recs,
+          quickReplies: ["มีตัวที่ราคาถูกกว่านี้ไหม?", "ดูสินค้าขายดีอื่น", "ช่วยเลือกสินค้าทีละขั้นตอน"]
+        };
+      }
+
+      // 3. Multi-turn guided state handling
+      if (state.chatState.step === "awaiting_usecase" && intent.detectedUseCases.length > 0) {
+        state.chatState.useCase = intent.detectedUseCases[0];
+        state.chatState.step = "awaiting_budget";
+        return {
+          text: `รับทราบครับ เน้นด้าน "${state.chatState.useCase.label}" 👍\nขั้นที่ 2: ตั้งงบประมาณไว้ประมาณเท่าไหร่ครับ?`,
+          quickReplies: ["งบไม่เกิน 2,500 บาท", "งบไม่เกิน 5,000 บาท", "งบ 5,000 - 15,000 บาท", "งบไม่จำกัด เน้นดีที่สุด"]
+        };
+      }
+
+      if (state.chatState.step === "awaiting_budget") {
+        const savedUseCase = state.chatState.useCase;
+        state.chatState.step = "idle";
+        const mergedUseCases = intent.detectedUseCases.length > 0 ? intent.detectedUseCases : (savedUseCase ? [savedUseCase] : []);
+        return buildRecommendationReply({
+          budgetMin: intent.budgetMin,
+          budgetMax: intent.budgetMax,
+          useCases: mergedUseCases,
+          rawText
+        });
+      }
+
+      // 4. Greeting / Thanks
+      if (/^(สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|hi|hello)/.test(intent.text) && !intent.budgetMax && intent.detectedUseCases.length === 0) {
+        return {
+          text: "สวัสดีครับ ยินดีช่วยเลือกสินค้าเลยครับ 😊 อยากได้สินค้าแนวไหน หรือมีงบประมาณในใจบอกผมได้เลยนะ",
+          quickReplies: DEFAULT_QUICK_REPLIES
+        };
+      }
+
+      if (/ขอบคุณ|ขอบใจ|thank/.test(intent.text)) {
+        return {
+          text: "ยินดีมากครับ! หากอยากให้ช่วยเปรียบเทียบสินค้ารุ่นอื่น หรือเปลี่ยนงบประมาณ บอก SmartBot ได้ตลอดเลยนะครับ ✨",
+          quickReplies: DEFAULT_QUICK_REPLIES
+        };
+      }
+
+      // 5. General recommendation scoring
+      if (intent.budgetMax || intent.budgetMin || intent.detectedUseCases.length > 0 || intent.askTopRated || intent.directProduct) {
+        return buildRecommendationReply({
+          budgetMin: intent.budgetMin,
+          budgetMax: intent.budgetMax,
+          useCases: intent.detectedUseCases,
+          askTopRated: intent.askTopRated,
+          rawText
+        });
+      }
+
+      // 6. Keyword fallback matching against product tags/desc
+      const words = intent.text.split(/\s+/).filter((w) => w.length >= 2);
+      const keywordMatches = PRODUCTS.filter((p) => {
+        const hay = `${p.name} ${p.category} ${p.desc} ${p.tags.join(" ")}`.toLowerCase();
+        return words.some((w) => hay.includes(w));
+      }).slice(0, 3);
+
+      if (keywordMatches.length > 0) {
+        return {
+          text: `ผมค้นหาสินค้าที่ใกล้เคียงกับ "${rawText}" มาให้แล้วครับ:`,
+          recs: keywordMatches.map((p) => ({ product: p, reason: p.bestFor })),
+          quickReplies: ["งบไม่เกิน 2,500 บาท", "อุปกรณ์ทำงาน WFH", "ช่วยเลือกสินค้าทีละขั้นตอน"]
+        };
+      }
+
+      return {
+        text: "ผมยังไม่แน่ใจความต้องการทั้งหมด ลองบอกงบประมาณหรือลักษณะการใช้งานเพิ่มอีกนิดนะครับ เช่น \"งบ 3,000 หาหูฟังทำงาน\" หรือกดเลือกหัวข้อด้านล่างได้เลยครับ 👇",
+        quickReplies: DEFAULT_QUICK_REPLIES
+      };
+    }
+
+    function buildRecommendationReply({ budgetMin, budgetMax, useCases = [], askTopRated = false, rawText = "" }) {
+      const lower = rawText.toLowerCase();
+
+      // Score each product
+      const scored = PRODUCTS.map((p) => {
+        let score = p.rating * 2;
+        const reasons = [];
+
+        // Budget scoring
+        if (budgetMax !== null) {
+          if (p.price <= budgetMax) {
+            score += 22;
+            reasons.push(`อยู่ในงบไม่เกิน ${formatPrice(budgetMax)}`);
+          } else if (p.price <= budgetMax * 1.15) {
+            score += 4; // slightly above budget
+          } else {
+            score -= 35;
+          }
+        }
+        if (budgetMin !== null) {
+          if (p.price >= budgetMin) score += 12;
+          else score -= 10;
+        }
+
+        // Use case matching
+        useCases.forEach((uc) => {
+          if (p.useCases.includes(uc.key)) {
+            score += 28;
+            reasons.push(`ตรงโจทย์${uc.label}`);
+          }
+        });
+
+        // Tag & keyword boost
+        p.tags.forEach((tag) => {
+          if (lower.includes(tag.toLowerCase())) {
+            score += 18;
+          }
+        });
+
+        if (askTopRated && p.rating >= 4.9) {
+          score += 15;
+          reasons.push(`รีวิวสูง ★${p.rating} (${p.reviews} รีวิว)`);
+        }
+
+        if (p.oldPrice && (p.oldPrice - p.price) / p.oldPrice >= 0.14) {
+          score += 5;
+          if (reasons.length === 0) reasons.push("กำลังลดราคาสุดคุ้ม");
+        }
+
+        const primaryReason = reasons.length > 0
+          ? reasons.slice(0, 2).join(" • ")
+          : `คะแนน ★${p.rating} • ${p.bestFor.slice(0, 42)}...`;
+
+        return { product: p, score, reason: primaryReason };
+      });
+
+      // Filter strictly if budgetMax is set and at least one product fits
+      let candidates = scored.sort((a, b) => b.score - a.score);
+      if (budgetMax !== null) {
+        const withinBudget = candidates.filter((c) => c.product.price <= budgetMax);
+        if (withinBudget.length > 0) candidates = withinBudget;
+      }
+
+      const top = candidates.slice(0, 3);
+
+      // Build helpful summary sentence
+      const summaryParts = [];
+      if (useCases.length > 0) summaryParts.push(`ด้าน ${useCases.map((u) => u.label).join(" และ ")}`);
+      if (budgetMin && budgetMax) summaryParts.push(`งบ ${formatPrice(budgetMin)} – ${formatPrice(budgetMax)}`);
+      else if (budgetMax) summaryParts.push(`งบไม่เกิน ${formatPrice(budgetMax)}`);
+      else if (budgetMin) summaryParts.push(`ระดับพรีเมียมตั้งแต่ ${formatPrice(budgetMin)}`);
+      if (askTopRated && summaryParts.length === 0) summaryParts.push("สินค้าที่คะแนนรีวิวสูงและขายดีที่สุด");
+
+      const summaryText = summaryParts.length > 0
+        ? `จากความต้องการ${summaryParts.join(" ")} ผมคัดสินค้าที่เหมาะกับคุณที่สุด ${top.length} รุ่นนี้ครับ:`
+        : `ผมคัดสินค้าแนะนำที่น่าจะตรงใจคุณมาให้ ${top.length} รุ่นครับ:`;
+
+      return {
+        text: summaryText,
+        recs: top.map(({ product, reason }) => ({ product, reason })),
+        quickReplies: [
+          "ช่วยเลือกสินค้าทีละขั้นตอน",
+          "มีรุ่นที่ราคาประหยัดกว่านี้ไหม?",
+          "สินค้าคะแนนรีวิวสูงสุด",
+          "หาของขวัญให้เพื่อน"
+        ]
+      };
+    }
+
+    // ==========================================
+    // 7. INITIALIZE EVENTS
+    // ==========================================
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("priceFilter").addEventListener("change", (e) => {
+      state.priceRange = e.target.value;
+      renderProducts();
+    });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      state.sortBy = e.target.value;
+      renderProducts();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const lightboxOpen = document.getElementById("imageLightbox").classList.contains("open");
+      if (lightboxOpen) {
+        if (e.key === "Escape") closeImageLightbox();
+        else if (e.key === "ArrowLeft") stepLightboxImage(-1);
+        else if (e.key === "ArrowRight") stepLightboxImage(1);
+        return;
+      }
+      if (state.modalProductId && document.getElementById("productModal").classList.contains("open")) {
+        if (e.key === "ArrowLeft") stepModalImage(-1);
+        else if (e.key === "ArrowRight") stepModalImage(1);
+      }
+      if (e.key === "Escape") {
+        closeModalsAndCart();
+        toggleChat(false);
+      }
+    });
+
+    // Boot
+    state.user = loadAuthUser();
+    renderAuthUI();
+    renderCategories();
+    renderProducts();
+    updateCartUI();
+    resetChat();
+    if (!state.user) {
+      openLoginScreen();
+    }
+  </script>
+</body>
+</html>
