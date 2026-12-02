@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="./config.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -1956,6 +1957,18 @@
       border-color: #a5b4fc;
     }
 
+    .google-account-row.locked-admin {
+      background: #fef2f2;
+      border-color: #fecaca;
+      opacity: 0.78;
+      cursor: not-allowed;
+    }
+
+    .google-account-row.locked-admin:hover {
+      background: #fee2e2;
+      border-color: #fca5a5;
+    }
+
     .google-acc-avatar {
       width: 40px;
       height: 40px;
@@ -2587,13 +2600,10 @@
       <div class="login-form-side">
         <!-- Main Auth Container (Login + Register Tabs) -->
         <div id="loginMainView">
-          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
             <h2 id="loginHeading" style="font-size:1.35rem;">เข้าสู่ระบบ</h2>
             <button type="button" class="btn btn-outline btn-sm" onclick="closeLoginScreen()">ปิด ✕</button>
           </div>
-
-          <!-- Device Cookie / Session Verification Status -->
-          <div id="deviceStatusBox" class="device-security-box"></div>
 
           <div class="auth-tabs" role="tablist">
             <button type="button" id="tabLoginBtn" class="auth-tab-btn active" onclick="switchAuthTab('login')" role="tab">เข้าสู่ระบบ</button>
@@ -2683,7 +2693,7 @@
           </button>
         </div>
 
-        <!-- Google Account Chooser View (Restricted to Authorized Device Accounts Only) -->
+        <!-- Google Account Chooser View -->
         <div id="googleChooserView" class="google-chooser-panel">
           <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
             <svg width="24" height="24" viewBox="0 0 48 48" aria-hidden="true">
@@ -2693,11 +2703,12 @@
               <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
             </svg>
             <div>
-              <h3 style="font-size:1.1rem; line-height:1.2;">บัญชี Google ที่ได้รับอนุญาตบนเครื่องนี้</h3>
-              <p style="font-size:0.78rem; color:var(--text-muted);">ตรวจสอบ Cookie & Device ID แล้ว • อนุญาตเฉพาะบัญชีของเครื่องนี้</p>
+              <h3 style="font-size:1.1rem; line-height:1.2;">เลือกบัญชี Google (ลูกค้า)</h3>
+              <p style="font-size:0.78rem; color:var(--text-muted);">เข้าสู่ระบบเพื่อดำเนินการต่อยัง Smart Shopping</p>
             </div>
           </div>
 
+          <div id="chooserAlert" class="auth-alert" role="alert"></div>
           <div id="authorizedGoogleList"></div>
 
           <button type="button" class="btn btn-outline" style="width:100%; margin-top:10px;" onclick="showLoginMainView()">← ย้อนกลับ</button>
@@ -2720,7 +2731,7 @@
       <div id="accountOrdersSummary" style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; font-size:0.88rem; color:var(--text-muted); margin-bottom:16px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
         <button type="button" class="btn btn-soft btn-sm" style="flex:1;" onclick="refreshActiveSession()">↻ ต่ออายุ Session (+30 นาที)</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="revokeDeviceTrust()">🔒 ยกเลิก Cookie เครื่อง</button>
+        <a id="accountAdminPanelBtn" href="./admin/index.html" class="btn btn-primary btn-sm" style="display:none; text-decoration:none;">🛡️ เปิดหน้า Admin</a>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeAccountModal()">เลือกช้อปต่อ</button>
@@ -4005,27 +4016,42 @@
     }
 
     // ==========================================
-    // 5B. DEVICE-LOCKED COOKIE & SESSION AUTH
+    // 5B. PUBLIC CUSTOMER AUTH + SHARED ADMIN SESSION VERIFIER
     // ==========================================
-    // หากนำขึ้นเว็บเซิร์ฟเวอร์ (http://localhost หรือ https://) สามารถใส่ Google OAuth Client ID จริงได้ที่นี่
-    const GOOGLE_CLIENT_ID = "";
-    const OWNER_PIN = "684234"; // รหัสยืนยันสำหรับผูกเครื่องหลักของ Admin
+    // หน้าร้านหลัก (/index.html) อนุญาตเฉพาะลูกค้า (สมชาย ใจดี / สมาชิกทั่วไป / Google จริง)
+    // การเข้าสู่ระบบ Admin ต้องเข้าผ่าน path แยก: /admin/ (admin/index.html) เท่านั้น
+    const GOOGLE_CLIENT_ID_KEY = "smart_google_client_id_v1";
+    function getGoogleClientId() {
+      const fromConfig = (window.SMART_SHOPPING_CONFIG && window.SMART_SHOPPING_CONFIG.GOOGLE_CLIENT_ID || "").trim();
+      if (fromConfig) return fromConfig;
+      try { return (localStorage.getItem(GOOGLE_CLIENT_ID_KEY) || "").trim(); } catch { return ""; }
+    }
+    function decodeJwtUtf8(token) {
+      const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+    }
     const OWNER_ADMIN = {
       name: "กฤษณะ จันทร์ทอง",
       email: "684234015@parichat.skru.ac.th",
       avatar: "../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg",
       role: "Admin"
     };
+    const PUBLIC_CUSTOMER = {
+      name: "สมชาย ใจดี",
+      email: "somchai.jaidee@gmail.com",
+      avatar: "",
+      role: "Member"
+    };
 
-    const DEVICE_COOKIE_NAME = "smart_device_token";
+    const ADMIN_DEVICE_COOKIE = "smart_admin_device_token";
     const SESSION_COOKIE_NAME = "smart_session_token";
-    const TRUSTED_DEVICE_KEY = "smart_trusted_device_v1";
-    const SESSION_STORAGE_KEY = "smart_active_session_v1";
+    const ADMIN_DEVICE_KEY = "smart_admin_device_v2";
+    const SESSION_STORAGE_KEY = "smart_active_session_v2";
     const USERS_DB_KEY = "smart_shopping_users_db_v1";
     const ORDER_STORAGE_KEY = "smart_shopping_orders_v1";
     const SESSION_TTL_MS = 30 * 60 * 1000; // อายุ Session 30 นาที
 
-    // Deterministic hash for Device Fingerprint & token signature
     function simpleHash(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) {
@@ -4048,10 +4074,9 @@
     }
 
     function signToken(payloadStr) {
-      return simpleHash(payloadStr + "|SMART_SHOPPING_OWNER_SECRET_" + OWNER_PIN);
+      return simpleHash(payloadStr + "|SMART_SHOPPING_ADMIN_SESSION_KEY_V2");
     }
 
-    // Dual Cookie helper (writes real browser Cookie + mirrors for file:/// compatibility)
     function setAuthCookie(name, value, maxAgeSeconds) {
       try {
         document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(value)}; max-age=${maxAgeSeconds}; path=/; SameSite=Strict`;
@@ -4074,92 +4099,41 @@
       } catch {}
     }
 
-    function getTrustedDeviceRecord() {
+    function getAdminDeviceRecord() {
       try {
-        const cookieVal = getAuthCookie(DEVICE_COOKIE_NAME);
-        const localRaw = localStorage.getItem(TRUSTED_DEVICE_KEY);
+        const cookieVal = getAuthCookie(ADMIN_DEVICE_COOKIE);
+        const localRaw = localStorage.getItem(ADMIN_DEVICE_KEY);
         const parsed = localRaw ? JSON.parse(localRaw) : (cookieVal ? JSON.parse(cookieVal) : null);
         if (!parsed || !parsed.deviceId || !parsed.token || !parsed.sig) return null;
-        // Verify signature & match current machine fingerprint
-        const expectedSig = signToken(`${parsed.deviceId}|${parsed.token}`);
-        if (parsed.sig !== expectedSig) return null;
         if (parsed.deviceId !== getDeviceFingerprint()) return null;
-        // On http(s), also require browser cookie to exist & match
-        if (location.protocol.startsWith("http") && cookieVal) {
-          const cObj = JSON.parse(cookieVal);
-          if (cObj.token !== parsed.token) return null;
-        }
+        if (parsed.sig !== signToken(`${parsed.deviceId}|${parsed.token}`)) return null;
         return parsed;
       } catch {
         return null;
       }
     }
 
-    function isThisDeviceAuthorized() {
-      return Boolean(getTrustedDeviceRecord());
-    }
-
-    function authorizeThisDevice(e) {
-      if (e) e.preventDefault();
-      const pinInput = document.getElementById("ownerPinInput");
-      const pin = pinInput ? pinInput.value.trim() : "";
-      if (pin !== OWNER_PIN) {
-        setAuthAlert("รหัสยืนยันเจ้าของเครื่อง (Owner PIN) ไม่ถูกต้อง — เครื่องนี้ไม่ได้รับอนุญาต", "error");
-        return;
+    function createSignedSession(user) {
+      // หน้าร้านหลักไม่อนุญาตให้ออก Admin Session ใหม่ (ต้องออกผ่าน /admin/ เท่านั้น)
+      if (user.role === "Admin") {
+        const adminRecord = getAdminDeviceRecord();
+        if (!adminRecord) return null;
       }
       const deviceId = getDeviceFingerprint();
-      const token = "CK-" + simpleHash(deviceId + "|" + Date.now() + "|" + Math.random());
-      const sig = signToken(`${deviceId}|${token}`);
-      const record = { deviceId, token, sig, authorizedAt: new Date().toLocaleString("th-TH") };
-
-      setAuthCookie(DEVICE_COOKIE_NAME, JSON.stringify(record), 60 * 60 * 24 * 30); // 30 วัน
-      try { localStorage.setItem(TRUSTED_DEVICE_KEY, JSON.stringify(record)); } catch {}
-
-      setAuthAlert("ยืนยันเครื่องนี้สำเร็จ! ออก Cookie ยืนยันตัวตนแล้ว คุณสามารถเข้าสู่ระบบได้", "success");
-      renderDeviceStatusBox();
-      showToast(`ผูกเครื่อง ${deviceId} กับ Cookie สำเร็จ`);
-    }
-
-    function revokeDeviceTrust() {
-      clearAuthCookie(DEVICE_COOKIE_NAME);
-      clearAuthCookie(SESSION_COOKIE_NAME);
-      try {
-        localStorage.removeItem(TRUSTED_DEVICE_KEY);
-        sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      } catch {}
-      state.user = null;
-      state.session = null;
-      closeAccountModal();
-      renderAuthUI();
-      resetChat();
-      openLoginScreen("login");
-      setAuthAlert("เพิกถอน Cookie ยืนยันเครื่องแล้ว — ระบบบล็อกการเข้าสู่ระบบจนกว่าจะยืนยันเครื่องหลักอีกครั้ง", "error");
-      showToast("ล้าง Cookie ยืนยันเครื่องเรียบร้อย");
-    }
-
-    function createSignedSession(user) {
-      const device = getTrustedDeviceRecord();
-      if (!device) return null;
+      const adminRecord = user.role === "Admin" ? getAdminDeviceRecord() : null;
       const now = Date.now();
-      const sessionId = "SES-" + simpleHash(user.email + "|" + device.token + "|" + now + "|" + Math.random());
+      const deviceToken = adminRecord ? adminRecord.token : "CUS-DEV-" + simpleHash(deviceId);
+      const sessionId = "SES-" + simpleHash(user.email + "|" + deviceId + "|" + now + "|" + Math.random());
       const expiresAt = now + SESSION_TTL_MS;
-      const sig = signToken(`${sessionId}|${device.deviceId}|${device.token}|${user.email}|${expiresAt}`);
-      const session = {
-        sessionId,
-        deviceId: device.deviceId,
-        deviceToken: device.token,
-        expiresAt,
-        sig,
-        user
-      };
+      const sig = signToken(`${sessionId}|${deviceId}|${deviceToken}|${user.email}|${user.role}|${expiresAt}`);
+      const session = { sessionId, deviceId, deviceToken, expiresAt, sig, user };
+
       setAuthCookie(SESSION_COOKIE_NAME, sessionId, Math.floor(SESSION_TTL_MS / 1000));
       try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session)); } catch {}
       return session;
     }
 
     function verifyActiveSession() {
-      const device = getTrustedDeviceRecord();
-      if (!device) return null;
       try {
         const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
         if (!raw) return null;
@@ -4169,21 +4143,21 @@
           clearSessionOnly();
           return null;
         }
-        if (ses.deviceId !== device.deviceId || ses.deviceToken !== device.token) {
+        if (ses.deviceId !== getDeviceFingerprint()) {
           clearSessionOnly();
           return null;
         }
-        const expectedSig = signToken(`${ses.sessionId}|${ses.deviceId}|${ses.deviceToken}|${ses.user.email}|${ses.expiresAt}`);
-        if (ses.sig !== expectedSig) {
-          clearSessionOnly();
-          return null;
-        }
-        if (location.protocol.startsWith("http")) {
-          const cookieSes = getAuthCookie(SESSION_COOKIE_NAME);
-          if (cookieSes && cookieSes !== ses.sessionId) {
+        if (ses.user.role === "Admin") {
+          const adminRec = getAdminDeviceRecord();
+          if (!adminRec || ses.deviceToken !== adminRec.token) {
             clearSessionOnly();
             return null;
           }
+        }
+        const expectedSig = signToken(`${ses.sessionId}|${ses.deviceId}|${ses.deviceToken}|${ses.user.email}|${ses.user.role}|${ses.expiresAt}`);
+        if (ses.sig !== expectedSig) {
+          clearSessionOnly();
+          return null;
         }
         return ses;
       } catch {
@@ -4199,49 +4173,17 @@
     }
 
     function refreshActiveSession() {
-      if (!state.user || !isThisDeviceAuthorized()) {
+      if (!state.user) {
+        logoutUser();
+        return;
+      }
+      if (state.user.role === "Admin" && !getAdminDeviceRecord()) {
         logoutUser();
         return;
       }
       state.session = createSignedSession(state.user);
       openAccountModal();
       showToast("ต่ออายุ Session Cookie เพิ่มอีก 30 นาทีแล้ว");
-    }
-
-    function renderDeviceStatusBox() {
-      const box = document.getElementById("deviceStatusBox");
-      const body = document.getElementById("authInteractiveBody");
-      if (!box || !body) return;
-
-      const deviceId = getDeviceFingerprint();
-      const record = getTrustedDeviceRecord();
-
-      if (record) {
-        box.className = "device-security-box trusted";
-        box.innerHTML = `
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-            <div>
-              <strong>🛡️ ยืนยันเครื่องหลักแล้ว</strong> (<code>${deviceId}</code>)<br/>
-              <span style="font-size:0.75rem;">Cookie: <strong>${record.token}</strong> • อนุญาต Login เฉพาะเครื่องนี้</span>
-            </div>
-            <button type="button" class="mini-btn" onclick="revokeDeviceTrust()" title="ทดสอบบล็อกเครื่อง">ยกเลิกสิทธิ์เครื่อง</button>
-          </div>
-        `;
-        body.classList.remove("auth-locked-overlay");
-      } else {
-        box.className = "device-security-box blocked";
-        box.innerHTML = `
-          <div>
-            <strong>🔒 บล็อกการเข้าสู่ระบบ: เครื่องนี้ยังไม่มี Cookie ยืนยันเครื่อง</strong><br/>
-            <span>Device ID: <code>${deviceId}</code> — กรุณากรอกรหัสเจ้าของเครื่องเพื่อออก Cookie ยืนยันก่อนเข้าสู่ระบบ (PIN: <strong>684234</strong>)</span>
-          </div>
-          <form class="device-pin-row" onsubmit="authorizeThisDevice(event)">
-            <input id="ownerPinInput" type="password" placeholder="กรอก Owner PIN (684234)" autocomplete="off" required />
-            <button type="submit" class="btn btn-primary btn-sm">ยืนยันเครื่องนี้</button>
-          </form>
-        `;
-        body.classList.add("auth-locked-overlay");
-      }
     }
 
     function loadUsersDB() {
@@ -4260,6 +4202,13 @@
 
     function setAuthAlert(message = "", type = "") {
       const el = document.getElementById("authAlert");
+      if (!el) return;
+      el.textContent = message;
+      el.className = type ? `auth-alert ${type}` : "auth-alert";
+    }
+
+    function setChooserAlert(message = "", type = "") {
+      const el = document.getElementById("chooserAlert");
       if (!el) return;
       el.textContent = message;
       el.className = type ? `auth-alert ${type}` : "auth-alert";
@@ -4289,7 +4238,7 @@
       }
       const ses = createSignedSession(user);
       if (!ses) {
-        setAuthAlert("ปฏิเสธการเข้าสู่ระบบ: ไม่พบ Cookie ยืนยันเครื่องของเรา", "error");
+        setAuthAlert("⛔ ไม่สามารถเข้าสู่ระบบ Admin จากหน้าร้านค้าได้", "error");
         return false;
       }
       state.session = ses;
@@ -4306,10 +4255,14 @@
         const avatarHtml = state.user.avatar
           ? `<img src="${state.user.avatar}" alt="${escapeHtml(state.user.name)}" />`
           : initial;
+        const roleTag = state.user.role === "Admin"
+          ? `<span style="font-size:0.68rem; background:var(--primary); color:#fff; padding:1px 6px; border-radius:999px;">Admin</span>`
+          : "";
         slot.innerHTML = `
           <button type="button" class="user-nav-pill" onclick="openAccountModal()" title="บัญชีผู้ใช้ & สถานะ Session">
             <span class="user-nav-avatar">${avatarHtml}</span>
             <span class="btn-text-hide" style="max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(state.user.name)}</span>
+            ${roleTag}
           </button>
         `;
       } else {
@@ -4332,11 +4285,43 @@
       }
     }
 
+    function initOfficialGisButton() {
+      const cid = getGoogleClientId();
+      const box = document.getElementById("gisButtonContainer");
+      if (!box) return;
+      box.innerHTML = "";
+      if (!cid || !location.protocol.startsWith("http") || !(window.google && google.accounts && google.accounts.id)) return;
+      try {
+        google.accounts.id.initialize({
+          client_id: cid,
+          callback: (resp) => {
+            try {
+              const payload = decodeJwtUtf8(resp.credential);
+              if ((payload.email || "").toLowerCase() === OWNER_ADMIN.email.toLowerCase()) {
+                setAuthAlert("⛔ บัญชี Admin กรุณาเข้าสู่ระบบผ่าน path /admin เท่านั้น", "error");
+                return;
+              }
+              completeGoogleLogin({
+                name: payload.name || payload.email,
+                email: payload.email,
+                avatar: payload.picture || "",
+                role: "Member",
+                provider: "Google"
+              });
+            } catch {
+              setAuthAlert("ไม่สามารถอ่านข้อมูลบัญชีจาก Google ได้", "error");
+            }
+          }
+        });
+        google.accounts.id.renderButton(box, { theme: "outline", size: "large", width: 320, text: "signin_with", locale: "th" });
+      } catch {}
+    }
+
     function openLoginScreen(tab = "login") {
       closeModalsAndCart();
       showLoginMainView();
       switchAuthTab(tab);
-      renderDeviceStatusBox();
+      initOfficialGisButton();
       document.getElementById("loginScreen").classList.add("open");
     }
 
@@ -4345,120 +4330,122 @@
     }
 
     function showLoginMainView() {
+      setChooserAlert();
       document.getElementById("loginMainView").style.display = "block";
       document.getElementById("googleChooserView").classList.remove("active");
     }
 
-    function isAccountAllowedOnThisDevice(email) {
-      const lower = (email || "").trim().toLowerCase();
-      if (lower === OWNER_ADMIN.email.toLowerCase()) return true;
-      const deviceId = getDeviceFingerprint();
-      const users = loadUsersDB();
-      return users.some((u) => u.email.toLowerCase() === lower && u.boundDeviceId === deviceId);
-    }
-
+    // แสดงเฉพาะบัญชีลูกค้า (สมชาย ใจดี + สมาชิกที่สมัคร) — ไม่มีปุ่ม Admin บนหน้าเว็บปกติ!
     function renderAuthorizedGoogleList() {
       const listEl = document.getElementById("authorizedGoogleList");
       if (!listEl) return;
-      const deviceId = getDeviceFingerprint();
-      const localMembers = loadUsersDB().filter((u) => u.boundDeviceId === deviceId);
+      const members = loadUsersDB().filter((u) => u.email.toLowerCase() !== OWNER_ADMIN.email.toLowerCase());
 
-      const accounts = [
-        OWNER_ADMIN,
-        ...localMembers.map((m) => ({ name: m.name, email: m.email, phone: m.phone || "", avatar: "", role: "Member" }))
-      ];
+      let html = `
+        <button type="button" class="google-account-row" onclick="loginGoogleAccount('${PUBLIC_CUSTOMER.email}')">
+          <div class="google-acc-avatar" style="background:#0ea5e9;">ส</div>
+          <div style="flex:1; min-width:0;">
+            <div style="font-weight:700; font-size:0.9rem;">${PUBLIC_CUSTOMER.name} <span style="font-size:0.7rem; background:#ecfdf5; color:#047857; padding:2px 6px; border-radius:999px; margin-left:4px;">ลูกค้าทั่วไป</span></div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">${PUBLIC_CUSTOMER.email}</div>
+          </div>
+        </button>
+      `;
 
-      listEl.innerHTML = accounts.map((acc) => {
-        const av = acc.avatar
-          ? `<img src="${acc.avatar}" alt="${escapeHtml(acc.name)}" />`
-          : escapeHtml((acc.name || "U").charAt(0).toUpperCase());
-        const badge = acc.role === "Admin"
-          ? `<span style="font-size:0.7rem; background:var(--primary-soft); color:var(--primary); padding:2px 6px; border-radius:999px; margin-left:4px;">Admin เครื่องหลัก</span>`
-          : `<span style="font-size:0.7rem; background:#ecfdf5; color:#047857; padding:2px 6px; border-radius:999px; margin-left:4px;">สมาชิกเครื่องนี้</span>`;
-        return `
-          <button type="button" class="google-account-row" onclick="loginAuthorizedGoogleByEmail('${escapeHtml(acc.email)}')">
-            <div class="google-acc-avatar">${av}</div>
+      members.forEach((m) => {
+        const init = escapeHtml((m.name || "U").charAt(0).toUpperCase());
+        html += `
+          <button type="button" class="google-account-row" onclick="loginGoogleAccount('${escapeHtml(m.email)}')">
+            <div class="google-acc-avatar" style="background:#10b981;">${init}</div>
             <div style="flex:1; min-width:0;">
-              <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(acc.name)} ${badge}</div>
-              <div style="font-size:0.78rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${escapeHtml(acc.email)}</div>
+              <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(m.name)} <span style="font-size:0.7rem; background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:999px; margin-left:4px;">สมาชิก</span></div>
+              <div style="font-size:0.78rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis;">${escapeHtml(m.email)}</div>
             </div>
           </button>
         `;
-      }).join("");
+      });
+
+      listEl.innerHTML = html;
     }
 
-    function loginAuthorizedGoogleByEmail(email) {
-      if (!isThisDeviceAuthorized()) {
-        showLoginMainView();
-        setAuthAlert("ปฏิเสธการเข้าสู่ระบบ: เครื่องนี้ยังไม่ได้รับการยืนยัน Cookie", "error");
+    function loginGoogleAccount(email) {
+      const lower = (email || "").toLowerCase();
+      // บล็อกการเข้าสู่ระบบ Admin จากหน้าร้านปกติโดยเด็ดขาด
+      if (lower === OWNER_ADMIN.email.toLowerCase()) {
+        setChooserAlert("⛔ ไม่สามารถเข้าสู่ระบบ Admin จากหน้าลูกค้าได้ กรุณาเข้าผ่าน path /admin", "error");
         return;
       }
-      if (email.toLowerCase() === OWNER_ADMIN.email.toLowerCase()) {
-        completeGoogleLogin({ ...OWNER_ADMIN, provider: "Google" });
+
+      if (lower === PUBLIC_CUSTOMER.email.toLowerCase()) {
+        completeGoogleLogin({ ...PUBLIC_CUSTOMER, provider: "Google" });
         return;
       }
-      const member = loadUsersDB().find((u) => u.email.toLowerCase() === email.toLowerCase() && u.boundDeviceId === getDeviceFingerprint());
-      if (!member) {
-        showLoginMainView();
-        setAuthAlert("บัญชีนี้ไม่ได้รับอนุญาตบนเครื่องนี้", "error");
-        return;
+
+      const member = loadUsersDB().find((u) => u.email.toLowerCase() === lower);
+      if (member) {
+        completeGoogleLogin({
+          name: member.name,
+          email: member.email,
+          phone: member.phone || "",
+          avatar: "",
+          role: "Member",
+          provider: "Google",
+          createdAt: member.createdAt || ""
+        });
       }
-      completeGoogleLogin({
-        name: member.name,
-        email: member.email,
-        phone: member.phone || "",
-        avatar: "",
-        role: member.role || "Member",
-        provider: "Google",
-        createdAt: member.createdAt || ""
-      });
     }
 
     function startGoogleLogin() {
-      if (!isThisDeviceAuthorized()) {
-        setAuthAlert("ไม่สามารถเข้าสู่ระบบได้: กรุณายืนยันเครื่องนี้ด้วย Owner PIN ก่อนครับ", "error");
-        return;
-      }
-      // Use live Google Identity Services if real Client ID is set on http(s)
-      if (GOOGLE_CLIENT_ID && location.protocol.startsWith("http") && window.google && google.accounts && google.accounts.id) {
-        google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
-          callback: (resp) => {
-            try {
-              const payload = JSON.parse(atob(resp.credential.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
-              if (!isAccountAllowedOnThisDevice(payload.email)) {
-                setAuthAlert(`ปฏิเสธบัญชี ${payload.email}: อนุญาตเฉพาะบัญชีที่ลงทะเบียนบนเครื่องนี้เท่านั้น`, "error");
+      const cid = getGoogleClientId();
+      // REAL Google OAuth 2.0 Sign-In Popup (เมื่อรันบน GitHub Pages / http(s) และตั้งค่า Client ID แล้ว)
+      if (cid && location.protocol.startsWith("http")) {
+        if (window.google && google.accounts && google.accounts.oauth2) {
+          const tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: cid,
+            scope: "openid email profile",
+            callback: async (tokenResponse) => {
+              if (tokenResponse.error || !tokenResponse.access_token) {
+                setAuthAlert("ยกเลิกการเข้าสู่ระบบด้วย Google หรือไม่สามารถยืนยันตัวตนได้", "error");
                 return;
               }
-              completeGoogleLogin({
-                name: payload.name || payload.email,
-                email: payload.email,
-                avatar: payload.picture || "",
-                role: payload.email.toLowerCase() === OWNER_ADMIN.email.toLowerCase() ? "Admin" : "Member"
-              });
-            } catch {
-              showToast("ไม่สามารถอ่านข้อมูลจาก Google ได้");
+              try {
+                const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                  headers: { Authorization: "Bearer " + tokenResponse.access_token }
+                });
+                const profile = await res.json();
+                if (!profile || !profile.email) throw new Error("No profile");
+                if (profile.email.toLowerCase() === OWNER_ADMIN.email.toLowerCase()) {
+                  setAuthAlert("⛔ บัญชี Admin กรุณาเข้าสู่ระบบผ่าน path /admin เท่านั้น", "error");
+                  return;
+                }
+                completeGoogleLogin({
+                  name: profile.name || profile.email,
+                  email: profile.email,
+                  avatar: profile.picture || "",
+                  role: "Member",
+                  provider: "Google"
+                });
+              } catch {
+                setAuthAlert("ไม่สามารถดึงข้อมูลโปรไฟล์จาก Google ได้ กรุณาลองใหม่", "error");
+              }
             }
-          }
-        });
-        google.accounts.id.prompt();
+          });
+          tokenClient.requestAccessToken({ prompt: "select_account" });
+          return;
+        }
+        setAuthAlert("กำลังโหลด Google Login SDK กรุณาลองกดอีกครั้งใน 2 วินาที", "error");
         return;
       }
-      // Restricted Google Account Chooser (only shows accounts bound to THIS trusted machine)
+
+      // โหมดทดสอบบนเครื่อง (file:/// หรือยังไม่ได้ใส่ GOOGLE_CLIENT_ID ใน config.js)
+      setChooserAlert();
       renderAuthorizedGoogleList();
       document.getElementById("loginMainView").style.display = "none";
       document.getElementById("googleChooserView").classList.add("active");
     }
 
     function completeGoogleLogin({ name, email, phone = "", avatar = "", role = "Member", provider = "Google", createdAt = "" }) {
-      if (!isThisDeviceAuthorized()) {
-        showLoginMainView();
-        setAuthAlert("ปฏิเสธการเข้าสู่ระบบ: ไม่พบ Cookie ยืนยันเครื่องของเรา", "error");
-        return;
-      }
-      if (!isAccountAllowedOnThisDevice(email)) {
-        showLoginMainView();
-        setAuthAlert("ปฏิเสธการเข้าสู่ระบบ: บัญชีนี้ไม่ได้รับอนุญาตให้ใช้งานบนเครื่องนี้", "error");
+      if (role === "Admin") {
+        setAuthAlert("⛔ กรุณาเข้าสู่ระบบ Admin ผ่าน path /admin เท่านั้น", "error");
         return;
       }
       const ok = saveAuthUser({
@@ -4466,25 +4453,21 @@
         email,
         phone,
         avatar,
-        role,
+        role: "Member",
         provider,
         createdAt: createdAt || new Date().toLocaleDateString("th-TH"),
         loggedInAt: new Date().toLocaleString("th-TH")
       });
       if (!ok) return;
       setAuthAlert();
+      setChooserAlert();
       closeLoginScreen();
       resetChat();
-      const label = provider === "Google" ? "ด้วย Google" : "";
-      showToast(`เข้าสู่ระบบ${label}สำเร็จ! สร้าง Session ผูกกับเครื่องนี้แล้ว`);
+      showToast(`เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับคุณ ${name}`);
     }
 
     function handleRegister(e) {
       e.preventDefault();
-      if (!isThisDeviceAuthorized()) {
-        setAuthAlert("ไม่สามารถสมัครสมาชิกได้: กรุณายืนยันเครื่องนี้ด้วย Owner PIN ก่อนครับ", "error");
-        return;
-      }
       const name = document.getElementById("regName").value.trim();
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const phone = document.getElementById("regPhone").value.trim();
@@ -4493,6 +4476,10 @@
 
       if (!name || !email) {
         setAuthAlert("กรุณากรอกชื่อ-นามสกุลและอีเมลให้ครบถ้วน", "error");
+        return;
+      }
+      if (email === OWNER_ADMIN.email.toLowerCase()) {
+        setAuthAlert("⛔ อีเมลนี้สงวนไว้สำหรับ Admin เท่านั้น ไม่สามารถสมัครสมาชิกได้", "error");
         return;
       }
       if (password.length < 6) {
@@ -4517,7 +4504,6 @@
         password,
         role: "Member",
         provider: "Member",
-        boundDeviceId: getDeviceFingerprint(),
         createdAt: new Date().toLocaleDateString("th-TH")
       };
       users.push(newUser);
@@ -4529,41 +4515,32 @@
       document.getElementById("regPassword").value = "";
       document.getElementById("regConfirm").value = "";
 
-      const ok = saveAuthUser({
+      completeGoogleLogin({
         name: newUser.name,
         email: newUser.email,
         phone: newUser.phone,
         avatar: "",
-        role: newUser.role,
+        role: "Member",
         provider: "Member",
-        createdAt: newUser.createdAt,
-        loggedInAt: new Date().toLocaleString("th-TH")
+        createdAt: newUser.createdAt
       });
-      if (!ok) return;
-      setAuthAlert();
-      closeLoginScreen();
-      resetChat();
-      showToast(`สมัครสมาชิกและผูกบัญชีกับเครื่องนี้สำเร็จ! ยินดีต้อนรับคุณ ${newUser.name}`);
     }
 
     function handleEmailLogin(e) {
       e.preventDefault();
-      if (!isThisDeviceAuthorized()) {
-        setAuthAlert("ปฏิเสธการเข้าสู่ระบบ: เครื่องนี้ไม่มี Cookie ยืนยันเครื่องหลัก", "error");
-        return;
-      }
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
       if (!email || !password) return;
 
+      if (email === OWNER_ADMIN.email.toLowerCase()) {
+        setAuthAlert("⛔ ไม่สามารถเข้าสู่ระบบ Admin จากหน้าลูกค้าได้ กรุณาเข้าผ่าน path /admin", "error");
+        return;
+      }
+
       const users = loadUsersDB();
       const matched = users.find((u) => u.email.toLowerCase() === email);
       if (!matched) {
-        setAuthAlert("ไม่พบบัญชีอีเมลนี้ในระบบ กรุณากดแท็บ 'สมัครสมาชิก' บนเครื่องนี้ก่อนครับ", "error");
-        return;
-      }
-      if (matched.boundDeviceId && matched.boundDeviceId !== getDeviceFingerprint()) {
-        setAuthAlert("ปฏิเสธการเข้าสู่ระบบ: บัญชีนี้ถูกผูกไว้กับเครื่องอื่น ไม่ใช่เครื่องนี้", "error");
+        setAuthAlert("ไม่พบบัญชีอีเมลนี้ในระบบ กรุณากดแท็บ 'สมัครสมาชิก' หรือใช้ Google Login (นายสมชาย)", "error");
         return;
       }
       if (matched.password !== password) {
@@ -4578,7 +4555,7 @@
         email: matched.email,
         phone: matched.phone || "",
         avatar: "",
-        role: matched.role || "Member",
+        role: "Member",
         provider: "Member",
         createdAt: matched.createdAt || ""
       });
@@ -4595,7 +4572,7 @@
         state.user = null;
         renderAuthUI();
         openLoginScreen("login");
-        setAuthAlert("Session หมดอายุหรือไม่พบ Cookie ยืนยันเครื่อง กรุณาเข้าสู่ระบบใหม่", "error");
+        setAuthAlert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง", "error");
         return;
       }
       state.session = activeSes;
@@ -4604,21 +4581,28 @@
       const avatarEl = document.getElementById("accountAvatar");
       const initial = (state.user.name || "U").trim().charAt(0).toUpperCase();
       avatarEl.innerHTML = state.user.avatar
-        ? `<img src="${state.user.avatar}" alt="${escapeHtml(state.user.name)}" />`
+        ? `<img src="${state.user.avatar}" alt="${escapeHtml(state.user.name)}" onerror="this.style.display='none'; this.parentElement.textContent='${initial}';" />`
         : initial;
       document.getElementById("accountModalTitle").textContent = state.user.name;
       document.getElementById("accountModalEmail").textContent = state.user.email;
       document.getElementById("accountProviderBadge").textContent =
-        state.user.provider === "Google" ? "✓ Google Login • ยืนยันเครื่องแล้ว" : "✓ สมาชิกเครื่องหลัก • ยืนยัน Cookie แล้ว";
+        state.user.role === "Admin"
+          ? "🛡️ Admin (เข้าสู่ระบบผ่าน /admin)"
+          : (state.user.provider === "Google" ? "✓ ลูกค้าทั่วไป (Google Login)" : "✓ สมาชิก Smart Shopping");
 
       const expTime = new Date(activeSes.expiresAt).toLocaleTimeString("th-TH");
       document.getElementById("accountSessionMeta").innerHTML = `
-        <div><strong>🔐 สถานะความปลอดภัย Cookie & Session</strong></div>
+        <div><strong>🔐 สถานะ Cookie & Session</strong></div>
+        <div>บทบาท (Role): <strong>${state.user.role}</strong></div>
         <div>รหัสเครื่อง (Device ID): <code>${activeSes.deviceId}</code></div>
-        <div>Cookie เครื่อง: <code>${activeSes.deviceToken}</code></div>
         <div>Session ID: <code>${activeSes.sessionId}</code></div>
         <div>Session หมดอายุเวลา: <strong>${expTime}</strong></div>
       `;
+
+      const adminBtn = document.getElementById("accountAdminPanelBtn");
+      if (adminBtn) {
+        adminBtn.style.display = state.user.role === "Admin" ? "inline-flex" : "none";
+      }
 
       let orders = [];
       try { orders = JSON.parse(localStorage.getItem(ORDER_STORAGE_KEY) || "[]"); } catch {}
@@ -4645,6 +4629,10 @@
     }
 
     function logoutUser() {
+      if (state.user && state.user.role === "Admin") {
+        clearAuthCookie(ADMIN_DEVICE_COOKIE);
+        try { localStorage.removeItem(ADMIN_DEVICE_KEY); } catch {}
+      }
       saveAuthUser(null);
       closeAccountModal();
       resetChat();
@@ -4652,14 +4640,14 @@
       showToast("ออกจากระบบและล้าง Session เรียบร้อยแล้ว");
     }
 
-    // Periodic Cookie/Session integrity check every 30s
+    // ตรวจสอบ Session อัตโนมัติทุก 30 วินาที
     setInterval(() => {
       if (state.user && !verifyActiveSession()) {
         state.user = null;
         state.session = null;
         renderAuthUI();
         openLoginScreen("login");
-        setAuthAlert("Session หมดอายุหรือ Cookie ยืนยันเครื่องไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่", "error");
+        setAuthAlert("Session หมดอายุ กรุณาเข้าสู่ระบบใหม่", "error");
       }
     }, 30000);
 
