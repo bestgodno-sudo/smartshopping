@@ -315,7 +315,7 @@
         <div class="admin-pill">🛡️ Admin Portal (/admin) • Google OAuth 2.0</div>
         <div class="avatar">
           <img
-            src="../../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg"
+            src="../admin.jpg"
             alt="กฤษณะ จันทร์ทอง"
             onerror="this.style.display='none'; this.parentElement.textContent='ก';"
           />
@@ -365,7 +365,7 @@
       <div class="dash-profile">
         <div id="dashAvatar" class="dash-avatar">
           <img
-            src="../../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg"
+            src="../admin.jpg"
             alt="กฤษณะ จันทร์ทอง"
             onerror="this.style.display='none'; this.parentElement.textContent='ก';"
           />
@@ -435,7 +435,7 @@
     const OWNER_ADMIN = {
       name: "กฤษณะ จันทร์ทอง",
       email: "684234015@parichat.skru.ac.th",
-      avatar: "../../brain/e202df61-205e-4b0a-aae9-f74d274efb0c/.user_uploaded/media_1796212980884_94998039.jpg",
+      avatar: "./admin.jpg",
       role: "Admin",
       provider: "Google"
     };
@@ -670,7 +670,8 @@
       document.getElementById("dashEmail").textContent = ses.user.email;
       const dashAv = document.getElementById("dashAvatar");
       if (ses.user.avatar) {
-        dashAv.innerHTML = `<img src="${ses.user.avatar}" alt="${escapeHtml(ses.user.name)}" onerror="this.style.display='none'; this.parentElement.textContent='ก';" />`;
+        const avSrc = ses.user.avatar === "./admin.jpg" ? "../admin.jpg" : ses.user.avatar;
+        dashAv.innerHTML = `<img src="${avSrc}" alt="${escapeHtml(ses.user.name)}" onerror="this.style.display='none'; this.parentElement.textContent='ก';" />`;
       }
 
       document.getElementById("sessionDetails").innerHTML = `
